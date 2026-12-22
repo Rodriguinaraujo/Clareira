@@ -1,0 +1,54 @@
+# Clareira
+
+**Manutenção e monitoramento do macOS em português**, com uma interface nativa em SwiftUI para o [Mole CLI](https://github.com/tw93/Mole). O Clareira é um projeto independente. O aplicativo gráfico oficial do Mole está disponível em [mole.fit](https://mole.fit/).
+
+[Guia de uso](docs/GUIA.md) · [Como funciona](docs/PROJETO.md) · [Créditos e fontes](CREDITOS.md) · [Licença GPL-3.0](LICENSE)
+
+## Primeiros passos
+
+O Clareira requer macOS 14 ou posterior. A compilação local foi testada em um MacBook Pro com Apple M1. Para gerar o app a partir deste repositório, instale as ferramentas de linha de comando do Xcode com Swift 6 ou posterior e execute os comandos a seguir na raiz do projeto.
+
+```sh
+./Scripts/build-app.sh
+open dist/Clareira.app
+```
+
+Se você recebeu um instalador `.dmg` de uma fonte confiável, abra a imagem, arraste **Clareira** para **Aplicativos**, ejete a imagem e abra a cópia instalada. A compilação local usa assinatura ad hoc e não foi notarizada pela Apple.
+
+### O que acontece na primeira abertura?
+
+1. O Clareira procura o Mole no Mac e verifica a versão local.
+2. Se encontrar o Homebrew e faltar o Mole, o app oferece **Instalar Mole**. A instalação só começa quando você confirmar o comando `brew install mole`.
+3. Se faltar o Homebrew, clique em **Obter Homebrew** e siga as instruções do [site oficial](https://brew.sh/pt-br/). Volte ao Clareira para continuar.
+4. Se preferir, escolha **Localizar Mole…** ou **Agora não**. Você pode retomar em **Atualizações**.
+
+## O que você pode fazer
+
+| Área | Função |
+| --- | --- |
+| Visão geral | Acompanhar o uso de CPU, memória e armazenamento. |
+| Barra de menus | Abrir a folha ou usar ⌘⇧M com o app ativo para ver gráficos, bateria, rede e processos. |
+| Análise de disco | Navegar pelas pastas, encontrar arquivos grandes e conferir a localização no Finder. |
+| Limpeza | Revisar categorias e arquivos antes de enviar os itens selecionados à Lixeira. |
+| Desinstalador | Revisar o aplicativo e seus dados associados separadamente. |
+| Otimização | Simular tarefas, revisar os efeitos e confirmar apenas as desejadas. |
+| Instaladores | Filtrar pacotes por idade e revisar tamanho e localização. |
+| Histórico | Consultar datas, caminhos, tamanho enviado à Lixeira e espaço liberado. |
+| Atualizações | Verificar a instalação, atualizar o Mole e abrir um novo pacote local do Clareira. |
+
+**Antes de limpar**, confira os caminhos selecionados. O espaço dos itens enviados à Lixeira só é liberado ao esvaziá-la. Algumas tarefas de otimização fazem exclusões permanentes e mostram um aviso próprio.
+
+O controle manual da ventoinha é opcional e limitado ao MacBook Pro M1 de uma ventoinha (`MacBookPro17,1`). Consulte o [guia de operação e remoção do serviço](docs/GUIA.md#ventoinha) antes de autorizar o auxiliar de sistema.
+
+## Desenvolvimento
+
+```sh
+./Scripts/test.sh
+./Scripts/build-dmg.sh
+```
+
+Os testes de primeira abertura simulam a disponibilidade das dependências. O segundo comando gera uma cópia versionada do app, o instalador e um arquivo de verificação SHA-256 em `dist/`. Para entender a estrutura, os dados locais e os limites da integração, consulte a [documentação técnica](docs/PROJETO.md).
+
+## Créditos
+
+O Clareira usa o [Mole de tw93 e colaboradores](https://github.com/tw93/Mole), instalado separadamente. A integração foi validada com o Mole 1.77.0. Agradecemos à comunidade do Mole por disponibilizar o CLI sob a [GPL-3.0](https://github.com/tw93/Mole/blob/main/LICENSE). Veja as [referências e atribuições](CREDITOS.md).

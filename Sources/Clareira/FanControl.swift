@@ -1,0 +1,167 @@
+import SwiftUI
+
+@MainActor
+final class FanControl: ObservableObject {
+    @Published private(set) var installed = FanInstaller.installed
+    @Published private(set) var manual = false
+    @Published private(set) var busy = false
+    @Published private(set) var message: String?
+    private var channel: NSXPCConnection?
+    private var generation = UUID()
+    private var polling: Task<Void, Never>?
+
+    func cancel() {
+        generation = UUID()
+        polling?.cancel()
+        channel?.invalidate()
+        channel = nil
+        manual = false
+        busy = false
+    }
+
+    func manage(remove: Bool, then choice: FanMode? = nil) {
+        guard !busy else { return }
+        if manual || FanState(ThermalSensors()).mode == 1 {
+            alert("Volte ao modo Auto antes de alterar o serviço.")
+            return
+        }
+        cancel()
+        busy = true
+        message = nil
+        Task {
+            let success = await Task.detached { FanInstaller.manage(remove: remove) }.value
+            installed = FanInstaller.installed
+            busy = false
+            if success, let choice { select(choice) }
+            else if success { alert(remove ? "Serviço removido." : "Serviço da ventoinha instalado.") }
+            else { alert("Operação cancelada ou falha ao gerenciar o serviço da ventoinha.") }
+        }
+    }
+
+    private func alert(_ text: String) {
+        let alert = NSAlert()
+        alert.messageText = "Ventoinha do Clareira"
+        alert.informativeText = text
+        NSApp.activate(ignoringOtherApps: true)
+        alert.runModal()
+    }
+
+    private func disconnected(_ token: UUID) {
+        guard generation == token else { return }
+        cancel()
+        message = "Serviço desconectado. Verifique o modo Auto e repare o serviço pelo menu Janela."
+    }
+
+    private func proxy() -> FanProtocol? {
+        guard let hash = FanInstaller.helper else { return nil }
+        let token = generation
+        let fail: @Sendable () -> Void = { [weak self] in
+            Task { @MainActor in self?.disconnected(token) }
+        }
+        if channel == nil {
+            let connection = NSXPCConnection(machServiceName: FanIPC.name, options: .privileged)
+            connection.remoteObjectInterface = NSXPCInterface(with: FanProtocol.self)
+            connection.setCodeSigningRequirement("cdhash H\"\(hash)\"")
+            connection.interruptionHandler = fail
+            connection.invalidationHandler = fail
+            channel = connection
+            connection.resume()
+        }
+        return channel?.remoteObjectProxyWithErrorHandler { _ in fail() } as? FanProtocol
+    }
+
+    func select(_ choice: FanMode) {
+        guard !busy else { return }
+        guard installed else { manage(remove: false, then: choice); return }
+        let token = generation
+        guard let remote = proxy() else { disconnected(token); return }
+        busy = true
+        message = nil
+        polling?.cancel()
+        remote.select(choice.rawValue) { @Sendable [weak self] result in
+            Task { @MainActor in
+                guard let self, self.generation == token else { return }
+                self.busy = false
+                self.manual = result == 0 && choice != .auto
+                if result == 2 { self.message = "Falha ao restaurar Auto. O serviço continuará tentando." }
+                else if result != 0 { self.message = "Modo indisponível. Confira a temperatura e a rotação." }
+                if self.manual { self.watch(token) }
+            }
+        }
+    }
+
+    private func watch(_ token: UUID) {
+        polling = Task { [weak self] in
+            while !Task.isCancelled {
+                do { try await Task.sleep(for: .seconds(2)) } catch { return }
+                guard let self, self.generation == token, self.manual, !self.busy else { return }
+                self.proxy()?.status { @Sendable [weak self] mode in
+                    Task { @MainActor in
+                        guard let self, self.generation == token, !self.busy else { return }
+                        if mode == FanMode.auto.rawValue { self.manual = false }
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct FanCard: View {
+    @ObservedObject var control: FanControl
+    let reading: MenuReading
+
+    private var state: FanState { reading.fan }
+    private var speed: Double? {
+        state.rpm ?? reading.status.thermal?.fanSpeed.flatMap { $0 > 0 ? $0 : nil }
+    }
+    private var active: FanMode? {
+        if state.mode == 0 { return .auto }
+        guard state.mode == 1, let maximum = state.maximum else { return nil }
+        return [FanMode.cool, .max].first { $0.target(maximum: maximum) == state.target }
+    }
+    private var caption: String {
+        if control.busy { return "Aguarde…" }
+        if !control.installed && state.supported { return "Autorize no primeiro uso" }
+        if active == .auto { return "Controlado pelo macOS" }
+        if state.mode == 1 {
+            return control.manual == false ? "Controle manual" : "Manual • até 5 min"
+        }
+        return speed == nil ? "Sem leitura" : "Somente leitura"
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Image(systemName: "fan").foregroundStyle(.orange)
+                Text("Ventoinha").fontWeight(.semibold)
+                Spacer(minLength: 1)
+                if let speed, let maximum = state.maximum, maximum > 0 {
+                    Text("Giro \(Int((100 * speed / maximum).rounded()))%")
+                        .padding(.horizontal, 4).background(.primary.opacity(0.08), in: Capsule())
+                }
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(speed.map { Int($0.rounded()).formatted(.number.locale(Locale(identifier: "pt_BR"))) } ?? "—")
+                    .font(.system(size: 19, weight: .bold, design: .rounded)).monospacedDigit()
+                Text("RPM").foregroundStyle(.secondary)
+            }
+            HStack(spacing: 3) {
+                ForEach(FanMode.allCases, id: \.self) { mode in
+                    Button { control.select(mode) } label: {
+                        Text(mode.rawValue).padding(.horizontal, 6).padding(.vertical, 3)
+                            .background(.orange.opacity(active == mode ? 0.38 : 0.09), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(control.busy || active == mode || !state.supported ||
+                        (mode != .auto && !control.manual && !state.canStart(mode, cpu: reading.cpuTemperature)))
+                    .help(mode == .auto ? "Devolver o controle ao macOS" :
+                        "Até 5 minutos a \(mode == .cool ? 70 : 100)% da rotação máxima. Autorização na instalação.")
+                }
+            }
+            Text(caption).foregroundStyle(.secondary)
+        }
+        .font(.caption2).lineLimit(1).minimumScaleFactor(0.78)
+        .padding(10).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.panel.opacity(0.82), in: RoundedRectangle(cornerRadius: 12))
+    }
+}
