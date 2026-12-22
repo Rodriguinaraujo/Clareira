@@ -2,18 +2,17 @@
 
 **Manutenção e monitoramento do macOS em português**, com uma interface nativa em SwiftUI para o [Mole CLI](https://github.com/tw93/Mole). O Clareira é um projeto independente. O aplicativo gráfico oficial do Mole está disponível em [mole.fit](https://mole.fit/).
 
+[![Baixar Clareira 0.5.1 para Mac com Apple Silicon (.dmg)](https://img.shields.io/badge/Baixar_Clareira_0.5.1-DMG-0A6552?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.1/Clareira-0.5.1-arm64.dmg)
+
+**Apple Silicon (ARM64) · macOS 14 ou posterior** · [Notas da versão](https://github.com/Rodriguinaraujo/Clareira/releases/tag/v0.5.1) · [SHA-256](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.1/Clareira-0.5.1-arm64.dmg.sha256)
+
 [Guia de uso](docs/GUIA.md) · [Como funciona](docs/PROJETO.md) · [Créditos e fontes](CREDITOS.md) · [Licença GPL-3.0](LICENSE)
 
 ## Primeiros passos
 
-O Clareira requer macOS 14 ou posterior. A compilação local foi testada em um MacBook Pro com Apple M1. Para gerar o app a partir deste repositório, instale as ferramentas de linha de comando do Xcode com Swift 6 ou posterior e execute os comandos a seguir na raiz do projeto.
+Abra o [instalador .dmg](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.1/Clareira-0.5.1-arm64.dmg), arraste **Clareira** para **Aplicativos**, ejete a imagem e abra a cópia instalada. Se estiver atualizando, selecione **Auto** para a ventoinha e encerre a versão anterior antes de substituí-la.
 
-```sh
-./Scripts/build-app.sh
-open dist/Clareira.app
-```
-
-Se você recebeu um instalador `.dmg` de uma fonte confiável, abra a imagem, arraste **Clareira** para **Aplicativos**, ejete a imagem e abra a cópia instalada. A compilação local usa assinatura ad hoc e não foi notarizada pela Apple.
+O instalador tem assinatura ad hoc e não foi notarizado pela Apple. O macOS pode bloquear a abertura.
 
 ### O que acontece na primeira abertura?
 
@@ -41,6 +40,15 @@ Se você recebeu um instalador `.dmg` de uma fonte confiável, abra a imagem, ar
 O controle manual da ventoinha é opcional e limitado ao MacBook Pro M1 de uma ventoinha (`MacBookPro17,1`). Consulte o [guia de operação e remoção do serviço](docs/GUIA.md#ventoinha) antes de autorizar o auxiliar de sistema.
 
 ## Desenvolvimento
+
+Para compilar o app a partir do código-fonte, instale as ferramentas de linha de comando do Xcode com Swift 6 ou posterior e execute na raiz do projeto.
+
+```sh
+./Scripts/build-app.sh
+open dist/Clareira.app
+```
+
+Para testar a primeira abertura e gerar o instalador, use os comandos a seguir.
 
 ```sh
 ./Scripts/test.sh
