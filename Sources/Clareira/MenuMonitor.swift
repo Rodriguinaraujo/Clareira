@@ -6,7 +6,8 @@ import AVFoundation
 final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private var item: NSStatusItem?
     private let panel = NSPopover()
-    private let monitor = MenuMonitor()
+    weak var updates: AppUpdates?
+    let monitor = MenuMonitor()
     private var workspace: Workspace?
     private var showMain: (() -> Void)?
 
@@ -36,7 +37,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     }
 
     @objc func toggle() {
-        guard let button = item?.button, let workspace else { return }
+        guard updates?.installing != true, let button = item?.button, let workspace else { return }
         if panel.isShown {
             panel.performClose(nil)
             return

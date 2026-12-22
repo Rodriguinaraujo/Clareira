@@ -4,21 +4,29 @@
 
 **Monitor and maintain your Mac in English or Portuguese.** Clareira is an independent SwiftUI app that uses the [Mole CLI](https://github.com/tw93/Mole). The official Mole desktop app is available at [mole.fit](https://mole.fit/).
 
-[![Download Clareira 0.5.2 for Apple Silicon (.dmg)](https://img.shields.io/badge/Download_Clareira_0.5.2-DMG-0A6552?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.2/Clareira-0.5.2-arm64.dmg)
+[![Download Clareira 0.5.3 for Apple Silicon (.dmg)](https://img.shields.io/badge/Download_Clareira_0.5.3-DMG-0A6552?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.3/Clareira-0.5.3-arm64.dmg)
 
-**Apple Silicon (ARM64) · macOS 14 or later** · [Release notes](https://github.com/Rodriguinaraujo/Clareira/releases/tag/v0.5.2) · [SHA-256](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.2/Clareira-0.5.2-arm64.dmg.sha256)
+**Apple Silicon (ARM64) · macOS 14 or later** · [Release notes](https://github.com/Rodriguinaraujo/Clareira/releases/tag/v0.5.3) · [SHA-256](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.3/Clareira-0.5.3-arm64.dmg.sha256)
 
 [User guide (PT)](docs/GUIA.md) · [How it works (PT)](docs/PROJETO.md) · [Credits and sources (PT)](CREDITOS.md) · [GPL-3.0 license](LICENSE)
 
+| Overview | Menu bar monitor |
+| :---: | :---: |
+| [![Overview](docs/images/overview-en.png)](docs/images/overview-en.png) | [![Menu bar monitor](docs/images/monitor-en.png)](docs/images/monitor-en.png) |
+
 ## Getting started
 
-If you are updating, switch fan control to **Auto** and quit the previous version first. Open the [disk image](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.2/Clareira-0.5.2-arm64.dmg), drag **Clareira** to **Applications**, eject the disk image, and open the installed copy.
+If you are updating, switch fan control to **Auto** and quit the previous version first. Open the [disk image](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.3/Clareira-0.5.3-arm64.dmg), drag **Clareira** to **Applications**, eject the disk image, and open the installed copy.
 
 The app is signed ad hoc. Apple has not notarized it, so macOS may prevent it from opening.
 
+### In-app updates (0.5.3 and later)
+
+Version 0.5.2 requires one last manual upgrade. Starting with 0.5.3, Clareira checks GitHub for stable releases at launch and every 24 hours. A dot appears beside **Updates** when a newer version is available. You can disable automatic checks or select **Check now**. Choose **Update Clareira…** to review and install a signed release with [Sparkle](https://sparkle-project.org/). Switch the fan to **Auto** before restarting.
+
 ### Language
 
-In version 0.5.2, use the globe menu at the bottom of the sidebar. **Automatic** selects Portuguese if your Mac’s primary language is any variant of Portuguese. Otherwise, it selects English. Choose **English** or **Portuguese** to save a preference across sessions. If the interface opens in Portuguese, choose **Inglês** to switch to English.
+Use the globe menu at the bottom of the sidebar. **Automatic** selects Portuguese if your Mac’s primary language is any variant of Portuguese. Otherwise, it selects English. Choose **English** or **Portuguese** to save a preference across sessions. If the interface opens in Portuguese, choose **Inglês** to switch to English.
 
 ### First launch
 
@@ -39,7 +47,7 @@ In version 0.5.2, use the globe menu at the bottom of the sidebar. **Automatic**
 | Optimization | Simulate tasks, review their effects, and confirm only the ones you want to run. |
 | Installers | Filter packages by age and review their sizes and locations. |
 | History | Review cleanup dates, original paths, total size moved to the Trash, and space freed. |
-| Updates | Check your installation, update Mole, and open a local Clareira disk image. |
+| Updates | Update Mole, check for new Clareira releases, and open a local DMG. |
 
 **Before cleaning**, review the selected paths. Items in the Trash still use disk space until you empty it. Some optimization tasks permanently delete data and display a separate warning.
 

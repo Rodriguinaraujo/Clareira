@@ -19,3 +19,7 @@ Mole e seu logotipo pertencem ao projeto original. O Clareira tem nome e identid
 ## Referências técnicas
 
 O monitor e o controle térmico usam interfaces do macOS. Os projetos [apple_sensors](https://github.com/fermion-star/apple_sensors) e [fanctl](https://github.com/tungmv/fanctl) serviram como referências técnicas para as leituras HID e a comunicação com o SMC. Esses aplicativos não são instalados pelo Clareira.
+
+## Sparkle
+
+O Clareira usa o [Sparkle](https://github.com/sparkle-project/Sparkle) para verificar e instalar atualizações assinadas. A [licença e os avisos dos autores](https://github.com/sparkle-project/Sparkle/blob/2.11.0/LICENSE) acompanham o aplicativo em `Contents/Resources/Sparkle-LICENSE`.

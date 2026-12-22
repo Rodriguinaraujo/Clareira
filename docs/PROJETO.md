@@ -1,6 +1,6 @@
 # Como o Clareira funciona
 
-O Clareira é um executável Swift para macOS. A interface usa SwiftUI e AppKit. O [pacote Swift](../Package.swift) define o executável do aplicativo. A distribuição inclui um segundo executável, opcional, para controlar a ventoinha. O [Mole CLI](https://github.com/tw93/Mole) é instalado separadamente.
+O Clareira é um executável Swift para macOS. A interface usa SwiftUI e AppKit. O [pacote Swift](../Package.swift) define o aplicativo e o [atualizador](../Sources/ClareiraUpdate/UpdateAgent.swift), que executa o Sparkle em um processo separado sem privilégios de administrador. A distribuição também inclui o auxiliar opcional de controle da ventoinha. O [Mole CLI](https://github.com/tw93/Mole) é instalado separadamente.
 
 ## Integração com o Mole
 
@@ -23,7 +23,16 @@ A versão de referência é 1.77.0. O formato das prévias, os campos JSON e as 
 
 [FirstRun.swift](../Sources/Clareira/FirstRun.swift) registra em memória quais avisos já apareceram. Uma nova ativação não repete o mesmo convite. Se o usuário instalar o Homebrew enquanto o Clareira estiver aberto, a mudança permite oferecer o Mole. O app verifica novamente a instalação e o caminho aprovado antes de iniciar o comando.
 
-[Updates.swift](../Sources/Clareira/Updates.swift) executa o Homebrew em segundo plano, sem passar pelo serviço privilegiado. A operação pode acessar a rede. Ao terminar, o app repete o diagnóstico. O caminho escolhido manualmente é guardado nas preferências. Para atualizar o próprio Clareira, abra um novo DMG e substitua o app no Finder.
+[Updates.swift](../Sources/Clareira/Updates.swift) executa o Homebrew em segundo plano, sem passar pelo serviço privilegiado. A operação pode acessar a rede. Ao terminar, o app repete o diagnóstico. O caminho escolhido manualmente é guardado nas preferências.
+
+### Publicar atualizações do Clareira
+
+[AppUpdates.swift](../Sources/Clareira/AppUpdates.swift) consulta a API pública de Releases do GitHub na abertura e a cada 24 horas, com preferência local para desativar. A consulta envia uma requisição HTTPS ao GitHub sem anexar leituras do monitor, caminhos ou histórico. A comparação usa os três componentes numéricos da tag estável. A instalação é iniciada pelo usuário e usa o [Sparkle](https://sparkle-project.org/documentation/) com verificação do feed assinado, identificador do app e assinatura EdDSA do DMG antes da extração. O auxiliar da ventoinha não participa da atualização.
+
+1. Incremente a versão e o número de build em `Scripts/build-app.sh`. A versão deve corresponder à tag sem o prefixo `v`.
+2. Execute `./Scripts/test.sh` e `./Scripts/build-dmg.sh` em Apple Silicon. Na máquina de publicação, execute `./Scripts/sign-release.sh`. A chave privada fica nas Chaves do macOS na conta `local.clareira.mac`. Mantenha uma cópia de segurança privada e nunca a inclua no repositório.
+3. Publique os três arquivos indicados pelo script na mesma Release estável marcada como mais recente. O GitHub deve servir `appcast.xml` sem alterações em `releases/latest/download/appcast.xml`. O XML aponta para o DMG versionado. Não modifique arquivos depois de assiná-los.
+4. Confira a atualização a partir da versão anterior instalada em Aplicativos. Releases sem XML oferecem apenas instalação manual. A 0.5.2 ainda não tem o atualizador.
 
 ## Dados e permissões
 

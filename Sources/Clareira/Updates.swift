@@ -46,18 +46,19 @@ extension Workspace {
 
 struct UpdatesView: View {
     @ObservedObject var model: Workspace
+    @ObservedObject var updates: AppUpdates
     let blocked: Bool
     private var installing: Bool { model.installation == nil }
     private var brew: URL? { MoleInstallation.brew(for: model.installation) }
-    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "local" }
-
     var body: some View {
         Page(title: L("Atualizações"), subtitle: L("Gerencie o Clareira e a instalação local do Mole.")) {
             Button(L("Verificar agora"), systemImage: "arrow.clockwise") {
+                Task { await updates.check() }
                 model.updateNotice = ""
                 Task { await model.checkMole(force: true) }
-            }.controlSize(.large).disabled(model.working || blocked)
+            }.controlSize(.large).disabled(model.working || blocked || updates.checking)
         } content: {
+            ClareiraUpdatePanel(updates: updates, disabled: model.working || blocked, openImage: openImage)
             Panel {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack {
@@ -93,19 +94,6 @@ struct UpdatesView: View {
                         }
                     }.controlSize(.large).disabled(model.working || blocked)
                     if !model.updateNotice.isEmpty { Text(model.updateNotice).textSelection(.enabled) }
-                }
-            }
-            Panel {
-                VStack(alignment: .leading, spacing: 13) {
-                    HStack {
-                        Label("Clareira", systemImage: "leaf.fill").font(.title2.bold())
-                        Spacer()
-                        Text(L("Versão ") + version).foregroundStyle(.secondary)
-                    }
-                    Text(L("Escolha o novo arquivo .dmg. Encerre o Clareira e arraste o app para Aplicativos, substituindo a cópia anterior. O histórico fica salvo separadamente."))
-                        .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                    Button(L("Abrir atualização .dmg…"), systemImage: "opticaldisc", action: openImage)
-                        .controlSize(.large).disabled(model.working || blocked)
                 }
             }
             if FileManager.default.fileExists(atPath: FanIPC.plist) && !FanInstaller.installed {

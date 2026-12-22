@@ -4,24 +4,31 @@ import SwiftUI
 @main
 struct ClareiraApp: App {
     @AppStorage(AppLanguage.key) private var language = AppLanguage.automatic
+    @StateObject private var updates = AppUpdates()
+    @AppStorage(AppUpdates.preference) private var automatic = true
     @StateObject private var model = Workspace()
     @NSApplicationDelegateAdaptor(MenuController.self) private var menu
     @Environment(\.openWindow) private var openWindow
 
     var body: some Scene {
         Window("Clareira", id: "main") {
-            WorkspaceView(model: model, language: $language)
+            WorkspaceView(model: model, updates: updates, fan: menu.monitor.fanControl, language: $language)
                 .frame(minWidth: 910, minHeight: 620)
                 .onChange(of: language) { _, _ in menu.updateLanguage() }
                 .onAppear {
+                    if !updates.started { updates.scheduleChecks(automatic) }
+                    menu.updates = updates
                     menu.configure(model: model) { openWindow(id: "main") }
                 }
         }
+        .onChange(of: automatic) { _, enabled in updates.scheduleChecks(enabled) }
         .defaultSize(width: 1060, height: 730)
         .commands {
             CommandGroup(after: .windowArrangement) {
                 Button(L("Instalar ou reparar controle da ventoinha…")) { menu.manageFan(remove: false) }
+                    .disabled(updates.installing)
                 Button(L("Remover controle da ventoinha…")) { menu.manageFan(remove: true) }
+                    .disabled(updates.installing)
                 Divider()
                 Button(L("Mostrar monitor do Clareira")) { menu.toggle() }
                     .keyboardShortcut("m", modifiers: [.command, .shift])
@@ -328,6 +335,8 @@ enum Section: String, CaseIterable, Identifiable {
 
 struct WorkspaceView: View {
     @ObservedObject var model: Workspace
+    @ObservedObject var updates: AppUpdates
+    @ObservedObject var fan: FanControl
     @Binding var language: AppLanguage
     @StateObject private var installers = Installers()
     @StateObject private var optimizer = Optimizer()
@@ -344,7 +353,7 @@ struct WorkspaceView: View {
                 case .disk: DiskView(model: model)
                 case .cleanup: CleanupView(model: model)
                 case .history: HistoryView(workspace: model)
-                case .updates: UpdatesView(model: model, blocked: uninstaller.progress != nil || installers.searching)
+                case .updates: UpdatesView(model: model, updates: updates, blocked: uninstaller.progress != nil || installers.searching)
                 case .installers: InstallersView(workspace: model, tool: installers)
                 case .optimization: OptimizationView(workspace: model, optimizer: optimizer)
                 case .uninstall: UninstallView(workspace: model, tool: uninstaller)
@@ -353,6 +362,14 @@ struct WorkspaceView: View {
             .id(language)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(Color(nsColor: .windowBackgroundColor))
+        }
+        .disabled(updates.installing)
+        .onAppear {
+            updates.busy = { [model, fan, installers, optimizer, uninstaller] in
+                model.updatingMole || model.moving || model.cleanup.busy ||
+                installers.moving || optimizer.running != nil || uninstaller.removing ||
+                fan.busy || fan.manual
+            }
         }
         .alert(L("O Clareira precisa do Mole"), isPresented: Binding(
             get: { model.setupOffer != nil },
@@ -429,6 +446,10 @@ struct WorkspaceView: View {
                                 .lineLimit(1).minimumScaleFactor(0.9)
                                 .font(.system(size: 13, weight: model.section == item ? .semibold : .medium))
                             Spacer(minLength: 0)
+                            if item == .updates, let version = updates.available {
+                                Circle().fill(Palette.teal).frame(width: 8, height: 8)
+                                    .help(L("Clareira %@ disponível", version))
+                            }
                         }
                         .padding(.horizontal, 10)
                         .frame(height: 39)

@@ -336,7 +336,6 @@
 "Atualizar Mole…" = "Update Mole…";
 "Verificação local às " = "Last checked at ";
 "Versão " = "Version ";
-"Escolha o novo arquivo .dmg. Encerre o Clareira e arraste o app para Aplicativos, substituindo a cópia anterior. O histórico fica salvo separadamente." = "Choose the new .dmg file. Quit Clareira, then drag the app to Applications and replace the previous copy. Your history is stored separately.";
 "Abrir atualização .dmg…" = "Open .dmg update…";
 "Controle da ventoinha" = "Fan control";
 "Após instalar esta versão, use Janela → Instalar ou reparar controle da ventoinha. A nova assinatura requer autorização uma vez." = "After installing this version, choose Window → Install or repair fan control. The new signature requires one-time authorization.";
@@ -355,3 +354,12 @@
 "Inglês" = "English";
 "Português" = "Portuguese";
 "Clareira precisa de autorização para gerenciar o serviço da ventoinha." = "Clareira needs authorization to manage the fan service.";
+"Verificar no GitHub ao abrir e a cada 24 horas" = "Check GitHub at launch and every 24 hours";
+"Não foi possível consultar o GitHub. Tente novamente." = "Could not reach GitHub. Try again.";
+"Clareira %@ disponível" = "Clareira %@ is available";
+"Salve seu trabalho e coloque a ventoinha em Auto. Confirme a instalação na próxima janela." = "Save your work and switch the fan to Auto. Confirm installation in the next window.";
+"Atualizar Clareira…" = "Update Clareira…";
+"Esta versão exige instalação manual pelo GitHub." = "This version requires manual installation from GitHub.";
+"O Clareira está atualizado." = "Clareira is up to date.";
+"Ver versão no GitHub" = "View release on GitHub";
+"Não foi possível abrir o atualizador." = "Could not open the updater.";

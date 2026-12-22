@@ -4,17 +4,25 @@
 
 **Manutenção e monitoramento do macOS em português e inglês**, com uma interface nativa em SwiftUI para o [Mole CLI](https://github.com/tw93/Mole). O Clareira é um projeto independente. O aplicativo gráfico oficial do Mole está disponível em [mole.fit](https://mole.fit/).
 
-[![Baixar Clareira 0.5.2 para Mac com Apple Silicon (.dmg)](https://img.shields.io/badge/Baixar_Clareira_0.5.2-DMG-0A6552?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.2/Clareira-0.5.2-arm64.dmg)
+[![Baixar Clareira 0.5.3 para Mac com Apple Silicon (.dmg)](https://img.shields.io/badge/Baixar_Clareira_0.5.3-DMG-0A6552?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.3/Clareira-0.5.3-arm64.dmg)
 
-**Apple Silicon (ARM64) · macOS 14 ou posterior** · [Notas da versão](https://github.com/Rodriguinaraujo/Clareira/releases/tag/v0.5.2) · [SHA-256](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.2/Clareira-0.5.2-arm64.dmg.sha256)
+**Apple Silicon (ARM64) · macOS 14 ou posterior** · [Notas da versão](https://github.com/Rodriguinaraujo/Clareira/releases/tag/v0.5.3) · [SHA-256](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.3/Clareira-0.5.3-arm64.dmg.sha256)
 
 [Guia de uso](docs/GUIA.md) · [Como funciona](docs/PROJETO.md) · [Créditos e fontes](CREDITOS.md) · [Licença GPL-3.0](LICENSE)
 
+| Visão geral | Monitor da barra de menus |
+| :---: | :---: |
+| [![Visão geral](docs/images/overview-pt.png)](docs/images/overview-pt.png) | [![Monitor da barra de menus](docs/images/monitor-pt.png)](docs/images/monitor-pt.png) |
+
 ## Primeiros passos
 
-Abra o [instalador .dmg](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.2/Clareira-0.5.2-arm64.dmg), arraste **Clareira** para **Aplicativos**, ejete a imagem e abra a cópia instalada. Se estiver atualizando, selecione **Auto** para a ventoinha e encerre a versão anterior antes de substituí-la.
+Abra o [instalador .dmg](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.3/Clareira-0.5.3-arm64.dmg), arraste **Clareira** para **Aplicativos**, ejete a imagem e abra a cópia instalada. Se estiver atualizando, selecione **Auto** para a ventoinha e encerre a versão anterior antes de substituí-la.
 
 O instalador tem assinatura ad hoc e não foi notarizado pela Apple. O macOS pode bloquear a abertura.
+
+### Atualizações pelo app (a partir da 0.5.3)
+
+Quem usa a 0.5.2 precisa fazer a próxima atualização manualmente. A partir da 0.5.3, o Clareira consulta as versões estáveis no GitHub ao abrir e a cada 24 horas. Um ponto aparece ao lado de **Atualizações** quando há uma nova versão. Nessa tela, você pode desativar a busca automática ou clicar em **Verificar agora**. Escolha **Atualizar Clareira…** para revisar e instalar uma versão assinada com o [Sparkle](https://sparkle-project.org/). Coloque a ventoinha em **Auto** antes de reiniciar.
 
 ### Idioma
 
@@ -39,7 +47,7 @@ A partir da versão 0.5.2, use o seletor com o ícone de globo na barra lateral.
 | Otimização | Simular tarefas, revisar os efeitos e confirmar apenas as desejadas. |
 | Instaladores | Filtrar pacotes por idade e revisar tamanho e localização. |
 | Histórico | Consultar datas, caminhos, tamanho enviado à Lixeira e espaço liberado. |
-| Atualizações | Verificar a instalação, atualizar o Mole e abrir um novo pacote local do Clareira. |
+| Atualizações | Atualizar o Mole, consultar novas versões do Clareira e abrir um DMG local. |
 
 **Antes de limpar**, confira os caminhos selecionados. O espaço dos itens enviados à Lixeira só é liberado ao esvaziá-la. Algumas tarefas de otimização fazem exclusões permanentes e mostram um aviso próprio.
 

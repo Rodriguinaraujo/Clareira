@@ -10,3 +10,6 @@ cp Sources/Clareira/English.strings .build/language-tests/
 swiftc -module-cache-path .build/module-cache Sources/Clareira/Language.swift Tests/ClareiraTests/LanguageTests.swift -o .build/language-tests/check
 .build/language-tests/check -ClareiraLanguage pt
 .build/language-tests/check -ClareiraLanguage en
+
+swiftc -module-cache-path .build/module-cache Sources/Clareira/GitHubRelease.swift Tests/ClareiraTests/GitHubReleaseTests.swift -o .build/release-tests
+.build/release-tests
