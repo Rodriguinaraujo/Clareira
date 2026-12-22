@@ -4,21 +4,21 @@ struct OverviewView: View {
     @ObservedObject var model: Workspace
 
     var body: some View {
-        Page(title: "Visão geral", subtitle: "Atualização automática a cada 15 segundos") {
+        Page(title: L("Visão geral"), subtitle: L("Atualização automática a cada 15 segundos")) {
             Button { Task { await model.refresh() } } label: {
-                Label("Atualizar", systemImage: "arrow.clockwise")
+                Label(L("Atualizar"), systemImage: "arrow.clockwise")
             }
             .controlSize(.large)
             .disabled(model.installation == nil || model.refreshing)
         } content: {
             if model.installation == nil { MissingMole() }
             if let error = model.statusError {
-                MessagePanel(title: "Falha na atualização", detail: error, icon: "exclamationmark.circle")
+                MessagePanel(title: L("Falha na atualização"), detail: error, icon: "exclamationmark.circle")
             }
             if let snapshot = model.snapshot {
                 summary(snapshot)
             } else if model.refreshing {
-                ProgressView("Consultando o Mac…")
+                ProgressView(L("Consultando o Mac…"))
             }
         }
     }
@@ -28,10 +28,10 @@ struct OverviewView: View {
         return VStack(alignment: .leading, spacing: 20) {
             HStack(spacing: 22) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label(snapshot.hardware?.model ?? "Este Mac", systemImage: "laptopcomputer")
+                    Label(snapshot.hardware?.model ?? L("Este Mac"), systemImage: "laptopcomputer")
                         .font(.headline)
                     if let total = disk?.total, let used = disk?.used, total > 0, total >= used {
-                        Text(displayBytes(total - used) + " livres")
+                        Text(displayBytes(total - used) + L(" livres"))
                             .font(.system(size: 32, weight: .bold, design: .rounded))
                     }
                     Text([snapshot.hardware?.cpuModel, snapshot.hardware?.osVersion]
@@ -42,7 +42,7 @@ struct OverviewView: View {
                 if let score = snapshot.healthScore {
                     VStack(spacing: 2) {
                         Text("\(score)/100").font(.title2.bold()).monospacedDigit()
-                        Text("Índice do Mole").font(.caption)
+                        Text(L("Índice do Mole")).font(.caption)
                     }
                     .padding(15)
                     .background(.black.opacity(0.24), in: RoundedRectangle(cornerRadius: 16))
@@ -55,28 +55,28 @@ struct OverviewView: View {
             .clipShape(RoundedRectangle(cornerRadius: 20))
 
             HStack {
-                Text("Uso de recursos").font(.title3.bold())
+                Text(L("Uso de recursos")).font(.title3.bold())
                 Spacer()
                 if let time = model.snapshotTime {
-                    Text("Atualizado às " + time.formatted(date: .omitted, time: .standard))
+                    Text(L("Atualizado às ") + time.formatted(Date.FormatStyle(date: .omitted, time: .standard).locale(AppLanguage.locale)))
                         .foregroundStyle(.secondary).font(.caption)
                 }
             }
             HStack(spacing: 14) {
                 Metric(title: "CPU", icon: "cpu", percent: snapshot.cpu?.usage,
-                       detail: snapshot.cpu?.logicalCpu.map { "\($0) núcleos lógicos" } ?? "Processador",
+                       detail: snapshot.cpu?.logicalCpu.map { L("%@ núcleos lógicos", $0) } ?? L("Processador"),
                        color: Palette.teal)
-                Metric(title: "Memória", icon: "memorychip", percent: snapshot.memory?.usedPercent,
+                Metric(title: L("Memória"), icon: "memorychip", percent: snapshot.memory?.usedPercent,
                        detail: usage(snapshot.memory?.used, snapshot.memory?.total), color: .indigo)
-                Metric(title: "Disco", icon: "internaldrive", percent: disk?.usedPercent,
+                Metric(title: L("Disco"), icon: "internaldrive", percent: disk?.usedPercent,
                        detail: usage(disk?.used, disk?.total), color: .orange)
             }
             HStack(spacing: 14) {
-                shortcut("Analisar uma pasta", "folder.fill", .disk)
-                shortcut("Revisar limpeza", "sparkles", .cleanup)
+                shortcut(L("Analisar uma pasta"), "folder.fill", .disk)
+                shortcut(L("Revisar limpeza"), "sparkles", .cleanup)
             }
             if !model.snapshotWarning.isEmpty {
-                Text("Alguns dados do sistema estão indisponíveis.").foregroundStyle(.secondary)
+                Text(L("Alguns dados do sistema estão indisponíveis.")).foregroundStyle(.secondary)
             }
         }
     }
@@ -97,8 +97,8 @@ struct OverviewView: View {
     }
 
     private func usage(_ used: Int64?, _ total: Int64?) -> String {
-        guard let used, let total, total > 0 else { return "Dados indisponíveis" }
-        return "\(displayBytes(used)) de \(displayBytes(total))"
+        guard let used, let total, total > 0 else { return L("Dados indisponíveis") }
+        return L("%@ de %@", displayBytes(used), displayBytes(total))
     }
 }
 

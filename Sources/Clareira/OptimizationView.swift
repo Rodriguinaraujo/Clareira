@@ -8,8 +8,8 @@ struct OptimizationView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Page(title: "Otimização", subtitle: "Tarefas do Mole disponíveis sem acesso de administrador.") {
-                Button("Desmarcar tudo") { optimizer.selected.removeAll() }
+            Page(title: L("Otimização"), subtitle: L("Tarefas do Mole disponíveis sem acesso de administrador.")) {
+                Button(L("Desmarcar tudo")) { optimizer.selected.removeAll() }
                     .disabled(optimizer.selected.isEmpty || busy)
             } content: {
                 if workspace.installation == nil {
@@ -20,7 +20,7 @@ struct OptimizationView: View {
                     }
                     ForEach(Optimization.Group.allCases, id: \.self) { group in
                         VStack(alignment: .leading, spacing: 10) {
-                            Text(group.rawValue).font(.title3.bold())
+                            Text(L(group.rawValue)).font(.title3.bold())
                             Panel {
                                 VStack(spacing: 14) {
                                     let tasks = Optimization.allCases.filter { $0.group == group }
@@ -38,30 +38,30 @@ struct OptimizationView: View {
             HStack(spacing: 12) {
                 if let running = optimizer.running {
                     ProgressView().controlSize(.small)
-                    Text("\(optimizer.results.count + 1) de \(optimizer.selection.count) • \(running.title)")
+                    Text(L("%@ de %@ • %@", optimizer.results.count + 1, optimizer.selection.count, running.title))
                         .lineLimit(1)
                 } else {
-                    Text(optimizer.selected.count == 1 ? "1 tarefa selecionada" : "\(optimizer.selected.count) tarefas selecionadas")
+                    Text(optimizer.selected.count == 1 ? L("1 tarefa selecionada") : L("%@ tarefas selecionadas", optimizer.selected.count))
                         .font(.headline)
                 }
                 Spacer()
-                Button("Simular") { Task { await optimizer.run(workspace, preview: true) } }
-                    .help("Verificar as tarefas selecionadas sem aplicar alterações")
-                Button("Revisar e executar…") { optimizer.confirming = true }
+                Button(L("Simular")) { Task { await optimizer.run(workspace, preview: true) } }
+                    .help(L("Verificar as tarefas selecionadas sem aplicar alterações"))
+                Button(L("Revisar e executar…")) { optimizer.confirming = true }
                     .buttonStyle(.borderedProminent).tint(Palette.forest)
             }
             .disabled(busy || optimizer.selected.isEmpty || workspace.installation == nil)
             .controlSize(.large).padding(.horizontal, 28).padding(.vertical, 16)
             .background(.regularMaterial)
         }
-        .alert("Executar as tarefas selecionadas?", isPresented: $optimizer.confirming) {
-            Button("Cancelar", role: .cancel) {}
-            Button("Executar agora", role: optimizer.selection.contains(where: \.permanent) ? .destructive : nil) {
+        .alert(L("Executar as tarefas selecionadas?"), isPresented: $optimizer.confirming) {
+            Button(L("Cancelar"), role: .cancel) {}
+            Button(L("Executar agora"), role: optimizer.selection.contains(where: \.permanent) ? .destructive : nil) {
                 Task { await optimizer.run(workspace, preview: false) }
             }
         } message: {
             let warning = optimizer.selection.contains(where: \.permanent)
-                ? "\n\nA seleção inclui exclusões permanentes, sem passar pela Lixeira." : ""
+                ? L("\n\nA seleção inclui exclusões permanentes, sem passar pela Lixeira.") : ""
             Text(optimizer.selection.map { "• " + $0.title }.joined(separator: "\n") + warning)
         }
     }
@@ -71,10 +71,11 @@ struct OptimizationView: View {
         let problems = results.values.filter { [.failed, .interrupted, .attention].contains($0) }.count
         let changes = results.values.filter { $0 == .applied }.count
         return VStack(alignment: .leading, spacing: 6) {
-            Text(optimizer.preview ? "Última simulação" : "Última execução").font(.headline)
-            Text("Tarefas avaliadas • \(results.count)    \(optimizer.preview ? "Alterações previstas" : "Aplicadas") • \(changes)    Pendências • \(problems)")
+            Text(optimizer.preview ? L("Última simulação") : L("Última execução")).font(.headline)
+            Text(L("Tarefas avaliadas • %@    %@ • %@    Pendências • %@", results.count,
+                   optimizer.preview ? L("Alterações previstas") : L("Aplicadas"), changes, problems))
             if results.values.contains(.interrupted) {
-                Text("As tarefas seguintes foram interrompidas. Verifique a instalação e a versão do Mole.")
+                Text(L("As tarefas seguintes foram interrompidas. Verifique a instalação e a versão do Mole."))
             }
         }
         .padding(16).frame(maxWidth: .infinity, alignment: .leading)
@@ -91,7 +92,7 @@ struct OptimizationView: View {
                     Text(task.title).font(.headline)
                     Spacer()
                     if task.permanent {
-                        Label("Exclusão permanente", systemImage: "exclamationmark.triangle")
+                        Label(L("Exclusão permanente"), systemImage: "exclamationmark.triangle")
                             .font(.caption).foregroundStyle(Palette.amber)
                     }
                 }
@@ -100,7 +101,7 @@ struct OptimizationView: View {
                     ProgressView().controlSize(.small)
                 } else if let result = optimizer.results[task] {
                     let issue = [OptimizationResult.failed, .interrupted, .attention].contains(result)
-                    Label((optimizer.preview ? "Simulação • " : "Execução • ") + result.label(preview: optimizer.preview),
+                    Label((optimizer.preview ? L("Simulação • ") : L("Execução • ")) + result.label(preview: optimizer.preview),
                           systemImage: issue ? "exclamationmark.circle" : "info.circle")
                         .foregroundStyle(issue ? Palette.amber : Palette.teal).font(.callout)
                 }

@@ -6,7 +6,7 @@ extension Workspace {
         if let approvedInstall {
             await checkMole(force: true)
             guard installation == nil, MoleInstallation.brew(for: nil) == approvedInstall else {
-                updateNotice = installation == nil ? "O caminho do Homebrew mudou. Verifique a instalação." : "O Mole já foi localizado."
+                updateNotice = installation == nil ? L("O caminho do Homebrew mudou. Verifique a instalação.") : L("O Mole já foi localizado.")
                 return
             }
         }
@@ -29,18 +29,18 @@ extension Workspace {
             env["HOMEBREW_NO_INSTALL_CLEANUP"] = "1"
             env["HOMEBREW_NO_ENV_HINTS"] = "1"
             process.environment = env
-            do { try process.run() } catch { return "Não foi possível iniciar o Homebrew." }
+            do { try process.run() } catch { return L("Não foi possível iniciar o Homebrew.") }
             let log = output.fileHandleForReading.readDataToEndOfFile()
             process.waitUntilExit()
             if process.terminationStatus == 0 { return "" }
-            return "O Homebrew não concluiu a operação.\n" + String(Mole.plainText(String(decoding: log, as: UTF8.self)).suffix(600))
+            return L("O Homebrew não concluiu a operação.\n") + String(Mole.plainText(String(decoding: log, as: UTF8.self)).suffix(600))
         }.value
         updatingMole = false
         await checkMole(force: true)
         if !result.isEmpty { updateNotice = result }
         else if let moleVersion {
-            updateNotice = before == moleVersion ? "O Homebrew manteve a versão \(moleVersion)." : "Mole \(moleVersion) pronto para uso."
-        } else { updateNotice = "O Homebrew terminou, mas o Mole não foi validado. Confira o executável." }
+            updateNotice = before == moleVersion ? L("O Homebrew manteve a versão %@.", moleVersion) : L("Mole %@ pronto para uso.", moleVersion)
+        } else { updateNotice = L("O Homebrew terminou, mas o Mole não foi validado. Confira o executável.") }
     }
 }
 
@@ -52,8 +52,8 @@ struct UpdatesView: View {
     private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "local" }
 
     var body: some View {
-        Page(title: "Atualizações", subtitle: "Gerencie o Clareira e a instalação local do Mole.") {
-            Button("Verificar agora", systemImage: "arrow.clockwise") {
+        Page(title: L("Atualizações"), subtitle: L("Gerencie o Clareira e a instalação local do Mole.")) {
+            Button(L("Verificar agora"), systemImage: "arrow.clockwise") {
                 model.updateNotice = ""
                 Task { await model.checkMole(force: true) }
             }.controlSize(.large).disabled(model.working || blocked)
@@ -65,10 +65,10 @@ struct UpdatesView: View {
                         Spacer()
                         if model.checkingMole || model.updatingMole {
                             ProgressView().controlSize(.small)
-                            Text(model.updatingMole ? "Executando Homebrew…" : "Verificando…")
+                            Text(model.updatingMole ? L("Executando Homebrew…") : L("Verificando…"))
                         } else if let version = model.moleVersion {
-                            Label("Versão \(version)", systemImage: "checkmark.circle.fill").foregroundStyle(Palette.teal)
-                        } else { Text(installing ? "Não encontrado" : "Verificação pendente").foregroundStyle(Palette.amber) }
+                            Label(L("Versão %@", version), systemImage: "checkmark.circle.fill").foregroundStyle(Palette.teal)
+                        } else { Text(installing ? L("Não encontrado") : L("Verificação pendente")).foregroundStyle(Palette.amber) }
                     }
                     if let path = model.installation?.url.path {
                         Text(path).font(.callout.monospaced()).textSelection(.enabled)
@@ -77,18 +77,18 @@ struct UpdatesView: View {
                     if let brew {
                         Text("Homebrew • " + brew.path).font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
                     } else if installing {
-                        Link("Obter o Homebrew", destination: URL(string: "https://brew.sh/pt-br/")!)
-                    } else { Text("Esta instalação não está vinculada a um Homebrew detectado.") }
+                        Link(L("Obter o Homebrew"), destination: AppLanguage.homebrewURL)
+                    } else { Text(L("Esta instalação não está vinculada a um Homebrew detectado.")) }
                     Divider()
                     HStack {
                         if brew != nil {
-                            Button(installing ? "Instalar Mole…" : "Atualizar Mole…") { model.confirmBrew = true }
+                            Button(installing ? L("Instalar Mole…") : L("Atualizar Mole…")) { model.confirmBrew = true }
                                 .buttonStyle(.borderedProminent).tint(Palette.forest)
                         }
-                        Button("Localizar Mole…", action: model.locateMole)
+                        Button(L("Localizar Mole…"), action: model.locateMole)
                         Spacer()
                         if let date = model.checkedAt {
-                            Text("Verificação local às " + date.formatted(date: .omitted, time: .standard))
+                            Text(L("Verificação local às ") + date.formatted(Date.FormatStyle(date: .omitted, time: .standard).locale(AppLanguage.locale)))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                     }.controlSize(.large).disabled(model.working || blocked)
@@ -100,33 +100,34 @@ struct UpdatesView: View {
                     HStack {
                         Label("Clareira", systemImage: "leaf.fill").font(.title2.bold())
                         Spacer()
-                        Text("Versão " + version).foregroundStyle(.secondary)
+                        Text(L("Versão ") + version).foregroundStyle(.secondary)
                     }
-                    Text("Escolha o novo arquivo .dmg. Encerre o Clareira e arraste o app para Aplicativos, substituindo a cópia anterior. O histórico fica salvo separadamente.")
+                    Text(L("Escolha o novo arquivo .dmg. Encerre o Clareira e arraste o app para Aplicativos, substituindo a cópia anterior. O histórico fica salvo separadamente."))
                         .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                    Button("Abrir atualização .dmg…", systemImage: "opticaldisc", action: openImage)
+                    Button(L("Abrir atualização .dmg…"), systemImage: "opticaldisc", action: openImage)
                         .controlSize(.large).disabled(model.working || blocked)
                 }
             }
             if FileManager.default.fileExists(atPath: FanIPC.plist) && !FanInstaller.installed {
-                MessagePanel(title: "Controle da ventoinha",
-                             detail: "Após instalar esta versão, use Janela → Instalar ou reparar controle da ventoinha. A nova assinatura requer autorização uma vez.",
+                MessagePanel(title: L("Controle da ventoinha"),
+                             detail: L("Após instalar esta versão, use Janela → Instalar ou reparar controle da ventoinha. A nova assinatura requer autorização uma vez."),
                              icon: "fan")
             }
         }
-        .alert(installing ? "Instalar o Mole?" : "Atualizar o Mole?", isPresented: $model.confirmBrew) {
-            Button("Cancelar", role: .cancel) {}
-            Button(installing ? "Instalar" : "Atualizar") { Task { await model.runBrew() } }
+        .alert(installing ? L("Instalar o Mole?") : L("Atualizar o Mole?"), isPresented: $model.confirmBrew) {
+            Button(L("Cancelar"), role: .cancel) {}
+            Button(installing ? L("Instalar") : L("Atualizar")) { Task { await model.runBrew() } }
         } message: {
-            Text("O Homebrew pode baixar o Mole e suas dependências. Aguarde a conclusão antes de encerrar o Clareira.\n\n\(brew?.path ?? "brew") \(installing ? "install" : "upgrade") mole")
+            Text(L("O Homebrew pode baixar o Mole e suas dependências. Aguarde a conclusão antes de encerrar o Clareira.\n\n%@ %@ mole",
+                   brew?.path ?? "brew", installing ? "install" : "upgrade"))
         }
     }
 
     private func openImage() {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [UTType(filenameExtension: "dmg") ?? .diskImage]
-        panel.message = "Selecione uma imagem do Clareira de uma fonte confiável."
+        panel.message = L("Selecione uma imagem do Clareira de uma fonte confiável.")
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        if !NSWorkspace.shared.open(url) { model.updateNotice = "Não foi possível abrir a imagem de disco." }
+        if !NSWorkspace.shared.open(url) { model.updateNotice = L("Não foi possível abrir a imagem de disco.") }
     }
 }

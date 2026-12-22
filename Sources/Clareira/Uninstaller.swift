@@ -121,7 +121,7 @@ final class Uninstaller: ObservableObject {
 
     func load(_ installation: MoleInstallation) async {
         guard progress == nil else { return }
-        progress = "Consultando os aplicativos instalados…"
+        progress = L("Consultando os aplicativos instalados…")
         message = nil
         defer { progress = nil }
         do {
@@ -132,7 +132,7 @@ final class Uninstaller: ObservableObject {
             }.value
             loadedFrom = installation
         } catch {
-            message = "Não foi possível consultar o Mole. Tente atualizar a lista ou escolha um aplicativo no Finder."
+            message = L("Não foi possível consultar o Mole. Tente atualizar a lista ou escolha um aplicativo no Finder.")
         }
     }
 
@@ -140,10 +140,10 @@ final class Uninstaller: ObservableObject {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.applicationBundle]
         panel.directoryURL = URL(fileURLWithPath: "/Applications")
-        panel.prompt = "Revisar"
+        panel.prompt = L("Revisar")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         guard let id = InstalledApp.identifier(at: url) else {
-            message = "Escolha um aplicativo com identificador válido."
+            message = L("Escolha um aplicativo com identificador válido.")
             return
         }
         let app = apps.first { $0.path == url.path } ?? InstalledApp(
@@ -156,7 +156,7 @@ final class Uninstaller: ObservableObject {
         guard progress == nil else { return }
         message = nil
         selected.removeAll()
-        progress = "Localizando arquivos de \(app.name)…"
+        progress = L("Localizando arquivos de %@…", app.name)
         defer { progress = nil }
         let shared = apps.contains { $0.bundleId == app.bundleId && $0.path != app.path }
             || NSWorkspace.shared.urlsForApplications(withBundleIdentifier: app.bundleId).contains {
@@ -165,7 +165,7 @@ final class Uninstaller: ObservableObject {
             }
         let library = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library")
         review = await AppReview.inspect(app, shared: shared, library: library)
-        if review == nil { message = "Aplicativo protegido, alterado ou inacessível. Escolha outro aplicativo." }
+        if review == nil { message = L("Aplicativo protegido, alterado ou inacessível. Escolha outro aplicativo.") }
     }
 
     func remove(from workspace: Workspace) async {
@@ -174,11 +174,11 @@ final class Uninstaller: ObservableObject {
         guard !chosen.isEmpty, let appItem = review.items.first else { return }
         let app = review.app
         guard NSRunningApplication.runningApplications(withBundleIdentifier: app.bundleId).isEmpty else {
-            message = "Encerre \(app.name) antes de mover os itens."
+            message = L("Encerre %@ antes de mover os itens.", app.name)
             return
         }
         guard app.eligible, FileStamp(app.url) == appItem.stamp else {
-            message = "O aplicativo mudou. Volte à lista e faça uma nova revisão."
+            message = L("O aplicativo mudou. Volte à lista e faça uma nova revisão.")
             return
         }
         removing = true
@@ -188,7 +188,7 @@ final class Uninstaller: ObservableObject {
         var failed = [String]()
         // The package is first. If it cannot be moved, preserve its data.
         for item in chosen {
-            progress = "Movendo item \(moved.count + failed.count + 1) de \(chosen.count)…"
+            progress = L("Movendo item %@ de %@…", moved.count + failed.count + 1, chosen.count)
             let success = await Task.detached { item.stamp.moveToTrash(item.url) }.value
             if success {
                 await workspace.record(journal, url: item.url, bytes: item.bytes, partial: item.partial)
@@ -202,9 +202,9 @@ final class Uninstaller: ObservableObject {
         if !moved.isEmpty { workspace.invalidateFileViews() }
         let total = moved.reduce(Int64(0)) { $0 + $1.bytes }
         let measured = scanSize(total, status: moved.contains(where: \.partial) ? "partial" : nil)
-        message = "\(app.name) • \(moved.count) de \(chosen.count) na Lixeira • \(measured)"
+        message = L("%@ • %@ de %@ na Lixeira • %@", app.name, moved.count, chosen.count, measured)
         if !failed.isEmpty {
-            message = (message ?? "") + "\nVerifique as permissões ou alterações nos caminhos abaixo.\n" + failed.joined(separator: "\n")
+            message = (message ?? "") + L("\nVerifique as permissões ou alterações nos caminhos abaixo.\n") + failed.joined(separator: "\n")
             if !moved.contains(where: \.isApp) {
                 let remaining = review.items.filter { item in !moved.contains { $0.id == item.id } }
                 self.review = AppReview(app: app, items: remaining, shared: review.shared, inaccessible: review.inaccessible)

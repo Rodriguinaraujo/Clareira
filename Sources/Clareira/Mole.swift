@@ -83,11 +83,11 @@ enum MoleError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .installationChanged:
-            "A instalação do Mole mudou. Localize o executável novamente e gere uma nova prévia antes de limpar."
+            L("A instalação do Mole mudou. Localize o executável novamente e gere uma nova prévia antes de limpar.")
         case let .commandFailed(code):
-            "O Mole encerrou a operação (código \(code)). Verifique as permissões de acesso e tente novamente."
+            L("O Mole encerrou a operação (código %@). Verifique as permissões de acesso e tente novamente.", code)
         case .unexpectedPreview:
-            "A resposta do Mole não confirmou uma prévia concluída. A limpeza permanece indisponível."
+            L("A resposta do Mole não confirmou uma prévia concluída. A limpeza permanece indisponível.")
         }
     }
 }
@@ -340,7 +340,7 @@ struct DiskScan: Decodable, Sendable {
 
 func scanSize(_ bytes: Int64, status: String?) -> String {
     switch status {
-    case "unavailable": "Indisponível"
+    case "unavailable": L("Indisponível")
     case "partial": "\(displayBytes(bytes))+"
     default: displayBytes(bytes)
     }
@@ -348,10 +348,10 @@ func scanSize(_ bytes: Int64, status: String?) -> String {
 
 func displayBytes(_ bytes: Int64) -> String {
     if bytes == 0 { return "0 B" }
-    return bytes.formatted(.byteCount(style: .file, spellsOutZero: false).locale(Locale(identifier: "pt_BR")))
+    return bytes.formatted(.byteCount(style: .file, spellsOutZero: false).locale(AppLanguage.locale))
 }
 
 func displayPercent(_ percent: Double?) -> String {
     guard let percent else { return "—" }
-    return (percent / 100).formatted(.percent.precision(.fractionLength(0...1)).locale(Locale(identifier: "pt_BR")))
+    return (percent / 100).formatted(.percent.precision(.fractionLength(0...1)).locale(AppLanguage.locale))
 }

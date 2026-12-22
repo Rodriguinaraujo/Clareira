@@ -16,11 +16,17 @@ struct Cleaning: Identifiable, Sendable {
     var reportedSize: String?
     var incomplete = false
 
+    // Translate the operation only. Preserve user-provided app names in old journals.
+    var displayTitle: String {
+        guard let separator = title.range(of: " · ") else { return L(title) }
+        return L(String(title[..<separator.lowerBound])) + title[separator.lowerBound...]
+    }
+
     var trashSize: String {
         let moved = items.filter(\.trashed)
         let size = moved.reduce(Int64(0)) { $0 + ($1.bytes ?? 0) }
         if moved.contains(where: { $0.partial || $0.bytes == nil }) {
-            return size == 0 ? "Indisponível" : displayBytes(size) + "+"
+            return size == 0 ? L("Indisponível") : displayBytes(size) + "+"
         }
         return displayBytes(size)
     }
@@ -29,12 +35,12 @@ struct Cleaning: Identifiable, Sendable {
         let removed = items.filter { !$0.trashed }
         if removed.isEmpty { return "0 B" }
         if let reportedSize, removed.count == items.count { return reportedSize }
-        guard removed.allSatisfy({ $0.bytes != nil }) else { return "Indisponível" }
+        guard removed.allSatisfy({ $0.bytes != nil }) else { return L("Indisponível") }
         return displayBytes(removed.reduce(0) { $0 + ($1.bytes ?? 0) })
     }
 
     var dateText: String {
-        let style = Date.FormatStyle.dateTime.day().month(.abbreviated).year().locale(Locale(identifier: "pt_BR"))
+        let style = Date.FormatStyle.dateTime.day().month(.abbreviated).year().locale(AppLanguage.locale)
         return date.formatted(daily ? style : style.hour().minute().second())
     }
 }
@@ -141,7 +147,7 @@ struct HistoryData: Sendable {
                 runs[key]?.items.append(HistoryItem(path: path, bytes: nil, trashed: match.3 == "TRASHED"))
             } else if let match = line.wholeMatch(of: end) {
                 let key = "\(match.1)/\(match.2)"
-                runs[key]?.reportedSize = match.3.replacing(".", with: ",") + " " + match.4
+                runs[key]?.reportedSize = match.3.replacing(".", with: AppLanguage.locale.decimalSeparator ?? ".") + " " + match.4
                 runs[key]?.incomplete = false
             } else if line.contains("\t") {
                 // Older TSV records carry no session identifier.

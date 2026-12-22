@@ -4,5 +4,5 @@ import PackageDescription
 let package = Package(
     name: "Clareira",
     platforms: [.macOS(.v14)],
-    targets: [.executableTarget(name: "Clareira")]
+    targets: [.executableTarget(name: "Clareira", resources: [.copy("English.strings")])]
 )

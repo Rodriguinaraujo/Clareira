@@ -46,10 +46,10 @@ enum FanInstaller {
         let script = #"""
         on run argv
             set cmd to "/bin/sh -c " & quoted form of (item 1 of argv) & " clareira"
-            repeat with i from 2 to count of argv
+            repeat with i from 2 to 5
                 set cmd to cmd & " " & quoted form of (item i of argv)
             end repeat
-            do shell script cmd with administrator privileges with prompt "Clareira precisa de autorização para gerenciar o serviço da ventoinha."
+            do shell script cmd with administrator privileges with prompt (item 6 of argv)
         end run
         """#
         let prepare = #"""
@@ -79,7 +79,8 @@ enum FanInstaller {
         """
         let worker = Process()
         worker.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-        worker.arguments = ["-e", script, [remove ? "" : prepare, stop, finish].joined(separator: "\n"), binary.path, helper, xml]
+        worker.arguments = ["-e", script, [remove ? "" : prepare, stop, finish].joined(separator: "\n"), binary.path, helper, xml,
+                            L("Clareira precisa de autorização para gerenciar o serviço da ventoinha.")]
         worker.standardOutput = FileHandle.nullDevice
         do { try worker.run() } catch { return false }
         worker.waitUntilExit()

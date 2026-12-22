@@ -34,37 +34,37 @@ enum Optimization: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .finder: "Atualizar miniaturas e ícones"
-        case .databases: "Compactar bancos de dados"
-        case .stores: "Evitar arquivos .DS_Store"
-        case .overrides: "Restaurar ajustes do macOS"
-        case .spotlight: "Limpar regras do Spotlight"
-        case .favorites: "Reparar listas do Finder"
-        case .preferences: "Redefinir preferências corrompidas"
-        case .windows: "Remover estados antigos de janelas"
-        case .notifications: "Limpar notificações antigas"
-        case .usage: "Limpar histórico de uso"
-        case .downloads: "Apagar histórico de downloads do Gatekeeper"
-        case .login: "Verificar itens de início de sessão"
-        case .agents: "Verificar agentes em segundo plano"
+        case .finder: L("Atualizar miniaturas e ícones")
+        case .databases: L("Compactar bancos de dados")
+        case .stores: L("Evitar arquivos .DS_Store")
+        case .overrides: L("Restaurar ajustes do macOS")
+        case .spotlight: L("Limpar regras do Spotlight")
+        case .favorites: L("Reparar listas do Finder")
+        case .preferences: L("Redefinir preferências corrompidas")
+        case .windows: L("Remover estados antigos de janelas")
+        case .notifications: L("Limpar notificações antigas")
+        case .usage: L("Limpar histórico de uso")
+        case .downloads: L("Apagar histórico de downloads do Gatekeeper")
+        case .login: L("Verificar itens de início de sessão")
+        case .agents: L("Verificar agentes em segundo plano")
         }
     }
 
     var detail: String {
         switch self {
-        case .finder: "Limpa os caches de miniaturas e ícones sem passar pela Lixeira. As primeiras prévias podem demorar mais."
-        case .databases: "Recupera espaço interno de bancos SQLite elegíveis. Feche Mail, Safari e Mensagens antes de executar."
-        case .stores: "Altera o Finder para evitar novos arquivos de configuração de pastas em volumes de rede e USB. O ajuste é persistente."
-        case .overrides: "Remove ajustes antigos que desativam o App Nap ou a verificação de imagens de disco. O macOS volta a usar os padrões."
-        case .spotlight: "Exclui regras de pesquisa de aplicativos que o Spotlight já não encontra instalados."
-        case .favorites: "Exclui listas corrompidas para que o Finder as recrie. Atalhos personalizados podem ser perdidos."
-        case .preferences: "Exclui arquivos de preferências inválidos de apps de terceiros. Os apps afetados podem voltar à configuração inicial."
-        case .windows: "Exclui estados de aplicativos salvos há mais de 30 dias. As janelas afetadas deixam de ser restauradas."
-        case .notifications: "Se o banco estiver grande, apaga notificações entregues há mais de 30 dias e compacta o banco."
-        case .usage: "Se o banco de atividade estiver grande, apaga registros de uso com mais de 90 dias."
-        case .downloads: "Apaga todos os registros locais de origem de downloads do Gatekeeper. Os arquivos baixados são mantidos."
-        case .login: "Procura referências a aplicativos ausentes. Apenas verifica os itens de início de sessão e pode pedir acesso aos Eventos do Sistema."
-        case .agents: "Verifica se os agentes da sua Biblioteca apontam para programas ausentes. Apenas informa se encontrou problemas."
+        case .finder: L("Limpa os caches de miniaturas e ícones sem passar pela Lixeira. As primeiras prévias podem demorar mais.")
+        case .databases: L("Recupera espaço interno de bancos SQLite elegíveis. Feche Mail, Safari e Mensagens antes de executar.")
+        case .stores: L("Altera o Finder para evitar novos arquivos de configuração de pastas em volumes de rede e USB. O ajuste é persistente.")
+        case .overrides: L("Remove ajustes antigos que desativam o App Nap ou a verificação de imagens de disco. O macOS volta a usar os padrões.")
+        case .spotlight: L("Exclui regras de pesquisa de aplicativos que o Spotlight já não encontra instalados.")
+        case .favorites: L("Exclui listas corrompidas para que o Finder as recrie. Atalhos personalizados podem ser perdidos.")
+        case .preferences: L("Exclui arquivos de preferências inválidos de apps de terceiros. Os apps afetados podem voltar à configuração inicial.")
+        case .windows: L("Exclui estados de aplicativos salvos há mais de 30 dias. As janelas afetadas deixam de ser restauradas.")
+        case .notifications: L("Se o banco estiver grande, apaga notificações entregues há mais de 30 dias e compacta o banco.")
+        case .usage: L("Se o banco de atividade estiver grande, apaga registros de uso com mais de 90 dias.")
+        case .downloads: L("Apaga todos os registros locais de origem de downloads do Gatekeeper. Os arquivos baixados são mantidos.")
+        case .login: L("Procura referências a aplicativos ausentes. Apenas verifica os itens de início de sessão e pode pedir acesso aos Eventos do Sistema.")
+        case .agents: L("Verifica se os agentes da sua Biblioteca apontam para programas ausentes. Apenas informa se encontrou problemas.")
         }
     }
 
@@ -78,13 +78,13 @@ enum OptimizationResult: String, Sendable {
 
     func label(preview: Bool) -> String {
         switch self {
-        case .applied: preview ? "Alteração prevista" : "Aplicada"
-        case .unchanged: "Nenhuma alteração necessária"
-        case .skipped: "Ignorada por proteção ou condição do sistema"
-        case .unavailable: "Indisponível neste Mac ou sem acesso"
-        case .attention: "Revisar em Ajustes do Sistema › Geral › Itens de Início"
-        case .failed: "Falha na tarefa • verifique as permissões"
-        case .interrupted: "Execução interrompida • resultado desconhecido"
+        case .applied: preview ? L("Alteração prevista") : L("Aplicada")
+        case .unchanged: L("Nenhuma alteração necessária")
+        case .skipped: L("Ignorada por proteção ou condição do sistema")
+        case .unavailable: L("Indisponível neste Mac ou sem acesso")
+        case .attention: L("Revisar em Ajustes do Sistema › Geral › Itens de Início")
+        case .failed: L("Falha na tarefa • verifique as permissões")
+        case .interrupted: L("Execução interrompida • resultado desconhecido")
         }
     }
 }

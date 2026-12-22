@@ -8,11 +8,11 @@ struct InstallersView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Page(title: "Instaladores", subtitle: "Revise os arquivos por data de modificação.") {
+            Page(title: L("Instaladores"), subtitle: L("Revise os arquivos por data de modificação.")) {
                 if let installation = workspace.installation {
                     HStack {
-                        Button("Escolher pasta…") { tool.chooseFolder(installation) }
-                        Button("Buscar", systemImage: "magnifyingglass") {
+                        Button(L("Escolher pasta…")) { tool.chooseFolder(installation) }
+                        Button(L("Buscar"), systemImage: "magnifyingglass") {
                             Task { await tool.scan(installation, in: tool.folder) }
                         }.buttonStyle(.borderedProminent).tint(Palette.forest)
                     }.controlSize(.large).disabled(busy)
@@ -24,12 +24,12 @@ struct InstallersView: View {
                         Panel { Text(message).textSelection(.enabled).fixedSize(horizontal: false, vertical: true) }
                     }
                     if tool.searching {
-                        ProgressView("Procurando instaladores…").controlSize(.small)
+                        ProgressView(L("Procurando instaladores…")).controlSize(.small)
                     } else if tool.scanned {
                         results
                     } else if tool.message == nil {
-                        ContentUnavailableView("Buscar instaladores antigos", systemImage: "shippingbox",
-                            description: Text("Procure imagens de disco e pacotes DMG, PKG, MPKG, ISO, XIP e ZIP com instaladores."))
+                        ContentUnavailableView(L("Buscar instaladores antigos"), systemImage: "shippingbox",
+                            description: Text(L("Procure imagens de disco e pacotes DMG, PKG, MPKG, ISO, XIP e ZIP com instaladores.")))
                             .frame(minHeight: 260)
                     }
                 } else { MissingMole() }
@@ -39,10 +39,10 @@ struct InstallersView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(total).font(.title3.bold()).monospacedDigit()
-                        Text("Seleção • \(tool.selected.count) de \(tool.visible.count)").foregroundStyle(.secondary)
+                        Text(L("Seleção • %@ de %@", tool.selected.count, tool.visible.count)).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Button("Revisar seleção…", systemImage: "trash") { tool.confirming = true }
+                    Button(L("Revisar seleção…"), systemImage: "trash") { tool.confirming = true }
                         .buttonStyle(.borderedProminent).tint(Palette.forest).controlSize(.large)
                         .disabled(tool.selected.isEmpty || busy)
                 }
@@ -60,17 +60,17 @@ struct InstallersView: View {
             VStack(alignment: .leading, spacing: 4) {
                 if let folder = tool.folder {
                     Text(folder.path).lineLimit(2).truncationMode(.middle).help(folder.path)
-                    Button("Voltar aos locais padrão") {
+                    Button(L("Voltar aos locais padrão")) {
                         Task { await tool.scan(installation, in: nil) }
                     }.buttonStyle(.link)
                 } else {
-                    Text("Locais padrão do Mole").font(.headline)
-                    Text("Downloads, Mesa, Documentos, caches e outras pastas acessíveis.")
+                    Text(L("Locais padrão do Mole")).font(.headline)
+                    Text(L("Downloads, Mesa, Documentos, caches e outras pastas acessíveis."))
                         .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer()
-            Picker("Idade", selection: $tool.age) {
+            Picker(L("Idade"), selection: $tool.age) {
                 ForEach(InstallerAge.allCases, id: \.self) { age in Text(age.label).tag(age) }
             }.labelsHidden().frame(width: 155)
         }
@@ -81,18 +81,18 @@ struct InstallersView: View {
     @ViewBuilder private var results: some View {
         let visible = tool.visible
         if tool.skipped > 0 {
-            Text("Caminhos ignorados por falha de validação • \(tool.skipped)").foregroundStyle(.secondary)
+            Text(L("Caminhos ignorados por falha de validação • %@", tool.skipped)).foregroundStyle(.secondary)
         }
         if visible.isEmpty {
-            ContentUnavailableView("Nenhum instalador neste período", systemImage: "shippingbox",
-                description: Text(tool.files.isEmpty ? "Tente outra pasta ou verifique as permissões de acesso." :
-                    "Escolha Todas as datas para ver também os instaladores recentes."))
+            ContentUnavailableView(L("Nenhum instalador neste período"), systemImage: "shippingbox",
+                description: Text(tool.files.isEmpty ? L("Tente outra pasta ou verifique as permissões de acesso.") :
+                    L("Escolha Todas as datas para ver também os instaladores recentes.")))
         } else {
             VStack(spacing: 12) {
                 HStack {
-                    Text("Mais antigos primeiro").font(.headline)
+                    Text(L("Mais antigos primeiro")).font(.headline)
                     Spacer()
-                    Button(tool.selected.count == visible.count ? "Desmarcar tudo" : "Selecionar visíveis") {
+                    Button(tool.selected.count == visible.count ? L("Desmarcar tudo") : L("Selecionar visíveis")) {
                         tool.selected = tool.selected.count == visible.count ? [] : Set(visible.map(\.id))
                     }.buttonStyle(.link)
                 }
@@ -107,9 +107,9 @@ struct InstallersView: View {
                                 }
                             )).labelsHidden().toggleStyle(.checkbox)
                             metadata(item)
-                            Button("Mostrar no Finder", systemImage: "magnifyingglass") {
+                            Button(L("Mostrar no Finder"), systemImage: "magnifyingglass") {
                                 NSWorkspace.shared.activateFileViewerSelecting([item.url])
-                            }.labelStyle(.iconOnly).buttonStyle(.borderless).help("Mostrar no Finder")
+                            }.labelStyle(.iconOnly).buttonStyle(.borderless).help(L("Mostrar no Finder"))
                         }.padding(15)
                         if item.id != visible.last?.id { Divider().padding(.horizontal, 15) }
                     }
@@ -127,14 +127,14 @@ struct InstallersView: View {
             }
             Text(item.url.deletingLastPathComponent().path)
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
-            Text("Modificado em \(item.date)").font(.caption).foregroundStyle(.secondary)
+            Text(L("Modificado em %@", item.date)).font(.caption).foregroundStyle(.secondary)
         }
     }
 
     private var confirmation: some View {
         VStack(alignment: .leading, spacing: 15) {
-            Text("Mover para a Lixeira?").font(.title2.bold())
-            Text("Arquivos selecionados • \(tool.selection.count)    Total • \(total)")
+            Text(L("Mover para a Lixeira?")).font(.title2.bold())
+            Text(L("Arquivos selecionados • %@    Total • %@", tool.selection.count, total))
             Divider()
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
@@ -144,11 +144,11 @@ struct InstallersView: View {
                     }
                 }
             }.frame(height: 250)
-            Text("O espaço será liberado ao esvaziar a Lixeira.").foregroundStyle(.secondary)
+            Text(L("O espaço será liberado ao esvaziar a Lixeira.")).foregroundStyle(.secondary)
             HStack {
                 Spacer()
-                Button("Cancelar", role: .cancel) { tool.confirming = false }.keyboardShortcut(.cancelAction)
-                Button("Mover para a Lixeira", role: .destructive) {
+                Button(L("Cancelar"), role: .cancel) { tool.confirming = false }.keyboardShortcut(.cancelAction)
+                Button(L("Mover para a Lixeira"), role: .destructive) {
                     tool.confirming = false
                     Task { await tool.moveSelection(workspace) }
                 }.disabled(busy || tool.selected.isEmpty)

@@ -1,6 +1,14 @@
 # Guia do Clareira
 
-App nativo para macOS 14 ou posterior que usa o executável `mo` do Homebrew. A interface é em português. A visão geral exibe gráficos de CPU, memória e disco e se atualiza a cada 15 segundos enquanto está ativa.
+App nativo para macOS 14 ou posterior que usa o executável `mo` do Homebrew. A interface está disponível em português e inglês. A visão geral exibe gráficos de CPU, memória e disco e se atualiza a cada 15 segundos enquanto está ativa.
+
+## Escolher o idioma
+
+Na parte inferior da barra lateral, clique no seletor ao lado do globo. A opção inicial **Automático** usa o primeiro idioma da lista do Mac. Português do Brasil, de Portugal e outras variantes ativam o português. Os demais idiomas ativam o inglês, mesmo quando o português aparece como segunda opção.
+
+Escolha **Português** ou **Inglês** para substituir a seleção automática. A escolha fica salva no Mac. Se a interface estiver em inglês, selecione **Language → Automatic** para voltar à detecção automática. Os diálogos fornecidos pelo macOS seguem as preferências do sistema.
+
+## Ferramentas
 
 - **Análise de disco** mostra os cinco maiores itens da pasta e agrupa o restante no gráfico. Clique nas pastas para entrar e use as setas para voltar, avançar ou subir um nível. Clique em um arquivo para localizá-lo no Finder.
 - **Maiores arquivos** busca até 30 arquivos por tamanho em toda a pasta, incluindo subpastas. A busca ignora links simbólicos e o interior de pacotes. Resultados parciais aparecem sinalizados.
@@ -60,7 +68,7 @@ O espaço liberado é uma estimativa baseada nas exclusões diretas registradas 
 
 ## Instalar e atualizar
 
-Para instalar a versão 0.5.1 em um Mac com Apple Silicon, abra `dist/Clareira-0.5.1-arm64.dmg` e arraste o Clareira para o atalho **Aplicativos**. Ejete o disco e abra a cópia instalada. A imagem inclui instruções e o auxiliar opcional da ventoinha. O Mole é instalado separadamente.
+Para instalar a versão 0.5.2 em um Mac com Apple Silicon, abra `dist/Clareira-0.5.2-arm64.dmg` e arraste o Clareira para o atalho **Aplicativos**. Ejete o disco e abra a cópia instalada. A imagem inclui instruções e o auxiliar opcional da ventoinha. O Mole é instalado separadamente.
 
 Se o Mole estiver ausente, a janela inicial oferece **Instalar Mole**, **Localizar Mole…** e **Agora não**. Escolher instalar autoriza o comando exibido. O resultado aparece em **Atualizações**. Se também faltar o Homebrew, clique em **Obter Homebrew**, siga as instruções no site oficial e volte ao Clareira. Ao detectar o Homebrew, o app oferece a instalação do Mole. Se adiar, você pode retomar pela tela de atualizações ou reabrir o app.
 

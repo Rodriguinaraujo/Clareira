@@ -17,14 +17,18 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         self.showMain = showMain
         guard item == nil else { return }
         let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        status.button?.image = NSImage(systemSymbolName: "leaf.fill", accessibilityDescription: "Monitor do Clareira")
-        status.button?.toolTip = "Clareira • Monitor do sistema"
+        item = status
+        updateLanguage()
         status.button?.target = self
         status.button?.action = #selector(toggle)
-        item = status
         panel.behavior = .transient
         panel.delegate = self
         panel.animates = false
+    }
+
+    func updateLanguage() {
+        item?.button?.toolTip = L("Clareira • Monitor do sistema")
+        item?.button?.image = NSImage(systemSymbolName: "leaf.fill", accessibilityDescription: L("Monitor do Clareira"))
     }
 
     func manageFan(remove: Bool) {
@@ -44,7 +48,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             self?.showMain?()
         }, close: { [weak self] in self?.panel.performClose(nil) })
         .frame(width: 374, height: height)
-        .environment(\.locale, Locale(identifier: "pt_BR"))
+        .environment(\.locale, AppLanguage.locale)
         panel.contentViewController = NSHostingController(rootView: content)
         panel.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         if panel.isShown {
@@ -109,7 +113,7 @@ final class MenuMonitor: ObservableObject {
         updated = nil
         error = nil
         guard let installation = workspace.installation, MoleInstallation(url: installation.url) == installation else {
-            error = "Localize o Mole na janela do Clareira."
+            error = L("Localize o Mole na janela do Clareira.")
             return
         }
         // Run the streaming collector directly so closing the popover always stops it.
@@ -126,7 +130,7 @@ final class MenuMonitor: ObservableObject {
         do {
             try worker.run()
         } catch {
-            self.error = "Coleta indisponível. Confira a instalação do Mole."
+            self.error = L("Coleta indisponível. Confira a instalação do Mole.")
             return
         }
         process = worker
@@ -160,7 +164,7 @@ final class MenuMonitor: ObservableObject {
                 if worker.isRunning { worker.terminate() }
             }
             if !Task.isCancelled, self?.process === worker {
-                self?.error = "Coleta interrompida. Reabra o monitor para tentar novamente."
+                self?.error = L("Coleta interrompida. Reabra o monitor para tentar novamente.")
             }
         }
     }

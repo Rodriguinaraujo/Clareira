@@ -4,3 +4,9 @@ cd "$(dirname "$0")/.."
 mkdir -p .build
 swiftc -module-cache-path .build/module-cache Sources/Clareira/FirstRun.swift Tests/ClareiraTests/FirstRunTests.swift -o .build/first-run-tests
 .build/first-run-tests
+
+mkdir -p .build/language-tests
+cp Sources/Clareira/English.strings .build/language-tests/
+swiftc -module-cache-path .build/module-cache Sources/Clareira/Language.swift Tests/ClareiraTests/LanguageTests.swift -o .build/language-tests/check
+.build/language-tests/check -ClareiraLanguage pt
+.build/language-tests/check -ClareiraLanguage en

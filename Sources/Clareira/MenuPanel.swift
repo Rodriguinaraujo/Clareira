@@ -12,10 +12,10 @@ struct MenuPanel: View {
                 Text("Clareira").font(.headline)
                 Spacer()
                 if let date = monitor.updated {
-                    Text(date.formatted(date: .omitted, time: .standard))
+                    Text(date.formatted(Date.FormatStyle(date: .omitted, time: .standard).locale(AppLanguage.locale)))
                         .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                 }
-                Button("Fechar", systemImage: "xmark.circle.fill", action: close)
+                Button(L("Fechar"), systemImage: "xmark.circle.fill", action: close)
                     .labelStyle(.iconOnly).buttonStyle(.plain).foregroundStyle(.secondary)
                     .keyboardShortcut(.cancelAction)
             }.padding(.horizontal, 16).frame(height: 38)
@@ -30,34 +30,34 @@ struct MenuPanel: View {
                         power(current.status)
                         processes(current.status)
                         HStack {
-                            activity("video", "Câmera", current.camera)
+                            activity("video", L("Câmera"), current.camera)
                             Spacer()
-                            activity("mic", "Microfone", current.microphone)
+                            activity("mic", L("Microfone"), current.microphone)
                             Spacer()
-                            Label(current.screenOn ? "Tela ligada" : "Tela apagada", systemImage: "display")
+                            Label(current.screenOn ? L("Tela ligada") : L("Tela apagada"), systemImage: "display")
                         }.font(.caption).foregroundStyle(.secondary).padding(.horizontal, 6)
                     } else if monitor.error == nil {
-                        ProgressView("Consultando o Mac…").padding()
+                        ProgressView(L("Consultando o Mac…")).padding()
                     }
                 }.padding(.horizontal, 12).padding(.bottom, 8)
             }
             Divider()
             HStack {
-                Button("Abrir Clareira", systemImage: "macwindow", action: open)
+                Button(L("Abrir Clareira"), systemImage: "macwindow", action: open)
                     .buttonStyle(.plain).foregroundStyle(Palette.teal)
                 Spacer()
-                Button("Sair do Clareira", systemImage: "power") { NSApp.terminate(nil) }
-                    .labelStyle(.iconOnly).buttonStyle(.plain).help("Sair do Clareira")
+                Button(L("Sair do Clareira"), systemImage: "power") { NSApp.terminate(nil) }
+                    .labelStyle(.iconOnly).buttonStyle(.plain).help(L("Sair do Clareira"))
             }.padding(.horizontal, 16).frame(height: 38)
         }
         .background(.regularMaterial)
     }
 
     private func activity(_ icon: String, _ title: String, _ active: Bool?) -> some View {
-        Label(active.map { $0 ? "Em uso" : "Sem uso" } ?? "—", systemImage: icon)
+        Label(active.map { $0 ? L("Em uso") : L("Sem uso") } ?? "—", systemImage: icon)
             .foregroundStyle(active == true ? Color.orange : Color.secondary)
-            .help(title + " padrão")
-            .accessibilityLabel(title + (active.map { $0 ? " em uso" : " sem uso" } ?? " sem leitura"))
+            .help(title + L(" padrão"))
+            .accessibilityLabel(title + (active.map { $0 ? L(" em uso") : L(" sem uso") } ?? L(" sem leitura")))
     }
 
     private func header(_ status: SystemSnapshot) -> some View {
@@ -71,17 +71,17 @@ struct MenuPanel: View {
                         .stroke(.mint, style: StrokeStyle(lineWidth: 4, lineCap: .round)).rotationEffect(.degrees(-90))
                     Text("\(score)").font(.system(size: 20, weight: .bold, design: .rounded))
                 } else { Text("—") }
-            }.frame(width: 52, height: 52).accessibilityLabel("Índice de saúde").accessibilityValue(status.healthScore.map { "\($0) de 100" } ?? "Sem leitura")
+            }.frame(width: 52, height: 52).accessibilityLabel(L("Índice de saúde")).accessibilityValue(status.healthScore.map { L("%@ de 100", $0) } ?? L("Sem leitura"))
             VStack(alignment: .leading, spacing: 3) {
                 HStack {
-                    Text(status.hardware?.model ?? "Este Mac").font(.headline)
+                    Text(status.hardware?.model ?? L("Este Mac")).font(.headline)
                     if status.healthScoreMsg?.lowercased() == "excellent" {
-                        Text("Excelente").font(.caption.bold()).padding(.horizontal, 6).padding(.vertical, 2)
+                        Text(L("Excelente")).font(.caption.bold()).padding(.horizontal, 6).padding(.vertical, 2)
                             .background(.black.opacity(0.32), in: Capsule())
                     }
                 }
                 Text(machine).font(.caption).lineLimit(1).minimumScaleFactor(0.8)
-                if let uptime = status.uptime { Text("Ligado há " + uptime).font(.caption) }
+                if let uptime = status.uptime { Text(L("Ligado há ") + uptime).font(.caption) }
             }
             Spacer()
         }
@@ -90,7 +90,7 @@ struct MenuPanel: View {
     }
 
     private func number(_ value: Double) -> String {
-        value.formatted(.number.precision(.fractionLength(0...1)).locale(Locale(identifier: "pt_BR")))
+        value.formatted(.number.precision(.fractionLength(0...1)).locale(AppLanguage.locale))
     }
 
     private func temp(_ value: Double?) -> String {
@@ -109,21 +109,21 @@ struct MenuPanel: View {
         return VStack(spacing: 8) {
             HStack(spacing: 8) {
                 tile("CPU", "cpu", displayPercent(status.cpu?.usage), temp(reading.cpuTemperature ?? status.thermal?.cpuTemp),
-                     status.cpu?.load1.map { "Carga média " + number($0) } ?? "Processador",
+                     status.cpu?.load1.map { L("Carga média ") + number($0) } ?? L("Processador"),
                      .teal, samples.compactMap { $0.status.cpu?.usage })
                 tile("GPU", "display", displayPercent(reading.gpu), temp(status.thermal?.gpuTemp),
-                     status.gpu?.first?.coreCount.map { "\($0) núcleos" } ?? "Gráficos",
+                     status.gpu?.first?.coreCount.map { L("%@ núcleos", $0) } ?? L("Gráficos"),
                      .orange, samples.compactMap(\.gpu))
             }
             HStack(spacing: 8) {
-                tile("Memória", "memorychip", displayPercent(status.memory?.usedPercent), "",
+                tile(L("Memória"), "memorychip", displayPercent(status.memory?.usedPercent), "",
                      memoryUsage(status.memory), .indigo,
                      samples.compactMap { $0.status.memory?.usedPercent })
-                tile("Disco", "internaldrive", displayPercent(disk?.usedPercent), "",
+                tile(L("Disco"), "internaldrive", displayPercent(disk?.usedPercent), "",
                      usage(disk?.used, disk?.total), .blue, [], progress: disk?.usedPercent)
             }
             HStack(spacing: 8) {
-                tile("Rede", "network", reading.interface == nil ? "—" : rate(reading.received + reading.sent),
+                tile(L("Rede"), "network", reading.interface == nil ? "—" : rate(reading.received + reading.sent),
                      reading.interface ?? "", "↓ \(rate(reading.received))   ↑ \(rate(reading.sent))",
                      .cyan, samples.map { $0.received + $0.sent }, variable: true)
                 FanCard(control: monitor.fanControl, reading: reading)
@@ -135,13 +135,13 @@ struct MenuPanel: View {
     }
 
     private func memoryUsage(_ memory: SystemSnapshot.Memory?) -> String {
-        guard let used = memory?.used, let total = memory?.total, total > 0 else { return "Sem leitura" }
-        return "\(number(Double(used) / 1_073_741_824)) GB de \(total / 1_073_741_824) GB"
+        guard let used = memory?.used, let total = memory?.total, total > 0 else { return L("Sem leitura") }
+        return L("%@ GB de %@ GB", number(Double(used) / 1_073_741_824), total / 1_073_741_824)
     }
 
     private func usage(_ used: Int64?, _ total: Int64?) -> String {
-        guard let used, let total, total > 0 else { return "Sem leitura" }
-        return "\(displayBytes(used)) de \(displayBytes(total))"
+        guard let used, let total, total > 0 else { return L("Sem leitura") }
+        return L("%@ de %@", displayBytes(used), displayBytes(total))
     }
 
     private func tile(_ title: String, _ icon: String, _ value: String, _ extra: String,
@@ -158,7 +158,7 @@ struct MenuPanel: View {
                 if let progress {
                     ProgressView(value: max(0, min(100, progress)), total: 100).tint(color)
                 } else if values.isEmpty {
-                    Text(value == "—" ? "Sem leitura" : "Coletando…").font(.caption2).foregroundStyle(.secondary)
+                    Text(value == "—" ? L("Sem leitura") : L("Coletando…")).font(.caption2).foregroundStyle(.secondary)
                 } else {
                     Sparkline(values: values, color: color, variable: variable)
                 }
@@ -173,21 +173,21 @@ struct MenuPanel: View {
     @ViewBuilder private func power(_ status: SystemSnapshot) -> some View {
         if let battery = status.batteries?.first {
             let state = switch battery.status {
-            case "charged": "Carregada"
-            case "charging": "Carregando"
-            case "discharging": "Em uso"
-            default: "Bateria"
+            case "charged": L("Carregada")
+            case "charging": L("Carregando")
+            case "discharging": L("Em uso")
+            default: L("Bateria")
             }
             HStack(spacing: 10) {
                 Image(systemName: "battery.100").font(.title2).foregroundStyle(Palette.teal)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(displayPercent(battery.percent) + " · " + state).font(.headline)
-                    Text("Saúde " + displayPercent(battery.capacity)).font(.caption)
+                    Text(L("Saúde ") + displayPercent(battery.capacity)).font(.caption)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 3) {
                     Text(temp(status.thermal?.batteryTemp))
-                    if let cycles = battery.cycleCount { Text("\(cycles) ciclos") }
+                    if let cycles = battery.cycleCount { Text(L("%@ ciclos", cycles)) }
                 }.font(.caption).foregroundStyle(.secondary)
             }.padding(11).background(Palette.teal.opacity(0.11), in: RoundedRectangle(cornerRadius: 12))
         }
@@ -199,12 +199,12 @@ struct MenuPanel: View {
         }
         return VStack(spacing: 7) {
             HStack {
-                Text(status.processStale == true ? "Últimos processos" : "Processos").fontWeight(.semibold)
+                Text(status.processStale == true ? L("Últimos processos") : L("Processos")).fontWeight(.semibold)
                 Spacer()
-                Button(monitor.byMemory ? "Memória ↓" : "Memória") { monitor.byMemory = true }
+                Button(monitor.byMemory ? L("Memória ↓") : L("Memória")) { monitor.byMemory = true }
                 Button(monitor.byMemory ? "CPU" : "CPU ↓") { monitor.byMemory = false }.frame(width: 54, alignment: .trailing)
             }.buttonStyle(.plain).foregroundStyle(Palette.teal)
-            if sorted.isEmpty { Text("Aguardando dados dos processos…").foregroundStyle(.secondary) }
+            if sorted.isEmpty { Text(L("Aguardando dados dos processos…")).foregroundStyle(.secondary) }
             ForEach(sorted.prefix(5)) { process in
                 HStack {
                     Text(process.name).lineLimit(1).truncationMode(.middle).help("\(process.name) • PID \(process.pid)")

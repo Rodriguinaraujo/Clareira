@@ -173,5 +173,5 @@ struct CleanupReport {
 
 extension Collection where Element == Candidate {
     var totalBytes: Int64 { reduce(0) { $0 + $1.bytes } }
-    var countLabel: String { count == 1 ? "1 item" : "\(count) itens" }
+    var countLabel: String { count == 1 ? "1 item" : L("%@ itens", count) }
 }

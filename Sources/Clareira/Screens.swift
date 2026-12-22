@@ -6,9 +6,9 @@ struct DiskView: View {
     @ObservedObject var model: Workspace
 
     var body: some View {
-        Page(title: "Análise de disco", subtitle: "Explore o espaço ocupado por arquivos e pastas.") {
+        Page(title: L("Análise de disco"), subtitle: L("Explore o espaço ocupado por arquivos e pastas.")) {
             Button(action: model.chooseFolder) {
-                Label("Escolher pasta…", systemImage: "folder")
+                Label(L("Escolher pasta…"), systemImage: "folder")
             }
             .buttonStyle(.borderedProminent).tint(Palette.forest).controlSize(.large)
             .disabled(model.installation == nil || model.scanning || model.moving || model.cleanup.busy)
@@ -21,57 +21,57 @@ struct DiskView: View {
                     HStack {
                         Text(notice).lineLimit(2).truncationMode(.middle)
                         Spacer()
-                        Button("Fechar", systemImage: "xmark") { model.diskNotice = nil }
+                        Button(L("Fechar"), systemImage: "xmark") { model.diskNotice = nil }
                             .labelStyle(.iconOnly).buttonStyle(.plain)
                     }
                     .padding(12).background(Palette.teal.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
                 }
                 if model.scanning || model.moving {
-                    ProgressView(model.moving ? "Movendo para a Lixeira…" : "Analisando a pasta…")
+                    ProgressView(model.moving ? L("Movendo para a Lixeira…") : L("Analisando a pasta…"))
                 } else if let error = model.diskError {
-                    MessagePanel(title: "Não foi possível analisar a pasta", detail: error,
+                    MessagePanel(title: L("Não foi possível analisar a pasta"), detail: error,
                                  icon: "exclamationmark.circle")
                 } else if let scan = model.scan {
                     results(scan, folder: folder)
                 } else {
-                    Text("Atualize a análise para ver as alterações.").foregroundStyle(.secondary)
+                    Text(L("Atualize a análise para ver as alterações.")).foregroundStyle(.secondary)
                 }
             } else {
-                ContentUnavailableView("Escolha uma pasta ou volume", systemImage: "internaldrive",
-                                       description: Text("Veja a distribuição do espaço e os maiores arquivos nas subpastas."))
+                ContentUnavailableView(L("Escolha uma pasta ou volume"), systemImage: "internaldrive",
+                                       description: Text(L("Veja a distribuição do espaço e os maiores arquivos nas subpastas.")))
                     .frame(minHeight: 280)
             }
         }
         .alert(item: $model.pendingTrash) { request in
             let item = request.entry
-            let note = item.isDir ? "Todo o conteúdo da pasta será movido, inclusive itens não medidos." : "Você pode restaurar o arquivo pelo Finder."
-            return Alert(title: Text(item.isDir ? "Mover pasta para a Lixeira?" : "Mover arquivo para a Lixeira?"),
+            let note = item.isDir ? L("Todo o conteúdo da pasta será movido, inclusive itens não medidos.") : L("Você pode restaurar o arquivo pelo Finder.")
+            return Alert(title: Text(item.isDir ? L("Mover pasta para a Lixeira?") : L("Mover arquivo para a Lixeira?")),
                          message: Text("\(item.path)\n\(item.measuredSize)\n\n\(note)"),
-                         primaryButton: .destructive(Text("Mover para a Lixeira")) {
+                         primaryButton: .destructive(Text(L("Mover para a Lixeira"))) {
                              Task { await model.trash(request) }
-                         }, secondaryButton: .cancel(Text("Cancelar")))
+                         }, secondaryButton: .cancel(Text(L("Cancelar"))))
         }
     }
 
     private func navigation(_ folder: URL) -> some View {
         HStack(spacing: 12) {
-            Button("Voltar", systemImage: "chevron.left") {
+            Button(L("Voltar"), systemImage: "chevron.left") {
                 if let url = model.back.last { Task { await model.analyze(url, direction: .previous) } }
-            }.disabled(model.back.isEmpty).help("Voltar")
-            Button("Avançar", systemImage: "chevron.right") {
+            }.disabled(model.back.isEmpty).help(L("Voltar"))
+            Button(L("Avançar"), systemImage: "chevron.right") {
                 if let url = model.forward.last { Task { await model.analyze(url, direction: .next) } }
-            }.disabled(model.forward.isEmpty).help("Avançar")
-            Button("Subir um nível", systemImage: "arrow.up") {
+            }.disabled(model.forward.isEmpty).help(L("Avançar"))
+            Button(L("Subir um nível"), systemImage: "arrow.up") {
                 Task { await model.analyze(folder.deletingLastPathComponent()) }
-            }.disabled(folder.path == "/").help("Subir um nível")
+            }.disabled(folder.path == "/").help(L("Subir um nível"))
             Divider().frame(height: 17)
             Image(systemName: "folder.fill").foregroundStyle(Palette.teal)
             Text((folder.path as NSString).abbreviatingWithTildeInPath)
                 .lineLimit(1).truncationMode(.middle).help(folder.path).textSelection(.enabled)
             Spacer()
-            Button("Atualizar análise", systemImage: "arrow.clockwise") {
+            Button(L("Atualizar análise"), systemImage: "arrow.clockwise") {
                 Task { await model.analyze(folder, direction: .reload) }
-            }.help("Atualizar análise")
+            }.help(L("Atualizar análise"))
         }
         .buttonStyle(.borderless).labelStyle(.iconOnly)
         .disabled(model.scanning || model.moving || model.cleanup.busy)
@@ -81,22 +81,22 @@ struct DiskView: View {
         VStack(alignment: .leading, spacing: 17) {
             Distribution(scan: scan)
             if scan.scanStatus == "partial" || scan.scanStatus == "unavailable" {
-                Label("Medição incompleta. O sinal + indica o mínimo medido.", systemImage: "exclamationmark.triangle")
+                Label(L("Medição incompleta. O sinal + indica o mínimo medido."), systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.secondary)
             }
-            Picker("Exibição", selection: $model.showingLargest) {
-                Text("Conteúdo da pasta").tag(false)
-                Text("Maiores arquivos").tag(true)
+            Picker(L("Exibição"), selection: $model.showingLargest) {
+                Text(L("Conteúdo da pasta")).tag(false)
+                Text(L("Maiores arquivos")).tag(true)
             }
             .labelsHidden().pickerStyle(.segmented).frame(maxWidth: 355)
             if model.showingLargest {
                 if let largest = model.largest {
-                    Text(largest.partial ? "Resultado parcial. Alguns locais estão inacessíveis." :
-                            "Até 30 arquivos por tamanho, incluindo subpastas e ignorando o interior de pacotes.")
+                    Text(largest.partial ? L("Resultado parcial. Alguns locais estão inacessíveis.") :
+                            L("Até 30 arquivos por tamanho, incluindo subpastas e ignorando o interior de pacotes."))
                         .font(.callout).foregroundStyle(.secondary)
                     rows(largest.files)
                 } else {
-                    ProgressView("Buscando nas subpastas…")
+                    ProgressView(L("Buscando nas subpastas…"))
                         .task(id: folder) {
                             let result = try? await LargestFiles.find(in: folder)
                             if !Task.isCancelled && folder == model.folder { model.largest = result }
@@ -110,7 +110,7 @@ struct DiskView: View {
 
     @ViewBuilder private func rows(_ entries: [DiskScan.Entry]) -> some View {
         if entries.isEmpty {
-            Text("Nenhum item encontrado.").foregroundStyle(.secondary)
+            Text(L("Nenhum item encontrado.")).foregroundStyle(.secondary)
         } else {
             LazyVStack(spacing: 0) {
                 ForEach(entries) { entry in
@@ -140,13 +140,13 @@ struct DiskView: View {
                                     .font(.caption).foregroundStyle(.secondary)
                             }.frame(minHeight: model.showingLargest ? 56 : 44).contentShape(Rectangle())
                         }
-                        .help(entry.isDir ? "Abrir \(entry.path)" : "Mostrar \(entry.path) no Finder")
-                        Button("Mover para a Lixeira", systemImage: "trash") {
+                        .help(entry.isDir ? L("Abrir %@", entry.path) : L("Mostrar %@ no Finder", entry.path))
+                        Button(L("Mover para a Lixeira"), systemImage: "trash") {
                             model.requestTrash(entry)
                         }
                         .labelStyle(.iconOnly).foregroundStyle(.secondary)
-                        .accessibilityLabel("Mover \(entry.name) para a Lixeira")
-                        .help("Mover para a Lixeira…")
+                        .accessibilityLabel(L("Mover %@ para a Lixeira", entry.name))
+                        .help(L("Mover para a Lixeira…"))
                     }
                     .buttonStyle(.plain).padding(.horizontal, 16)
                     .disabled(model.cleanup.busy)
@@ -174,7 +174,7 @@ private struct Distribution: View {
         }
         let rest = scan.totalSize - parts.reduce(0) { $0 + $1.bytes }
         if rest > 0 {
-            parts.append(Slice(id: colors.count, name: "Outros itens", bytes: rest, color: .gray))
+            parts.append(Slice(id: colors.count, name: L("Outros itens"), bytes: rest, color: .gray))
         }
         return parts
     }
@@ -188,7 +188,7 @@ private struct Distribution: View {
                         Circle().strokeBorder(Color.secondary.opacity(0.14), lineWidth: 16)
                     } else {
                         Chart(parts) { part in
-                            SectorMark(angle: .value("Tamanho", part.bytes),
+                            SectorMark(angle: .value(L("Tamanho"), part.bytes),
                                        innerRadius: .ratio(0.77), angularInset: parts.count > 1 ? 1 : 0)
                                 .cornerRadius(4).foregroundStyle(part.color)
                         }.accessibilityHidden(true)
@@ -197,14 +197,14 @@ private struct Distribution: View {
                         Text(scanSize(scan.totalSize, status: scan.scanStatus))
                             .font(.system(size: 19, weight: .bold, design: .rounded)).lineLimit(1).minimumScaleFactor(0.7)
                         if let count = scan.totalFiles, scan.scanStatus != "unavailable" {
-                            Text(count == 1 ? "1 arquivo" : "\(count.formatted()) arquivos")
+                            Text(count == 1 ? L("1 arquivo") : L("%@ arquivos", count.formatted(.number.locale(AppLanguage.locale))))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                     }.frame(width: 114)
                 }.frame(width: 170, height: 170)
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Distribuição do espaço").font(.headline)
-                    if parts.isEmpty { Text("Sem dados de tamanho").foregroundStyle(.secondary) }
+                    Text(L("Distribuição do espaço")).font(.headline)
+                    if parts.isEmpty { Text(L("Sem dados de tamanho")).foregroundStyle(.secondary) }
                     ForEach(parts) { part in
                         HStack {
                             Circle().fill(part.color).frame(width: 9, height: 9)

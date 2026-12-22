@@ -1,18 +1,24 @@
 # Clareira
 
-**Manutenção e monitoramento do macOS em português**, com uma interface nativa em SwiftUI para o [Mole CLI](https://github.com/tw93/Mole). O Clareira é um projeto independente. O aplicativo gráfico oficial do Mole está disponível em [mole.fit](https://mole.fit/).
+**Português** · [English](README.en.md)
 
-[![Baixar Clareira 0.5.1 para Mac com Apple Silicon (.dmg)](https://img.shields.io/badge/Baixar_Clareira_0.5.1-DMG-0A6552?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.1/Clareira-0.5.1-arm64.dmg)
+**Manutenção e monitoramento do macOS em português e inglês**, com uma interface nativa em SwiftUI para o [Mole CLI](https://github.com/tw93/Mole). O Clareira é um projeto independente. O aplicativo gráfico oficial do Mole está disponível em [mole.fit](https://mole.fit/).
 
-**Apple Silicon (ARM64) · macOS 14 ou posterior** · [Notas da versão](https://github.com/Rodriguinaraujo/Clareira/releases/tag/v0.5.1) · [SHA-256](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.1/Clareira-0.5.1-arm64.dmg.sha256)
+[![Baixar Clareira 0.5.2 para Mac com Apple Silicon (.dmg)](https://img.shields.io/badge/Baixar_Clareira_0.5.2-DMG-0A6552?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.2/Clareira-0.5.2-arm64.dmg)
+
+**Apple Silicon (ARM64) · macOS 14 ou posterior** · [Notas da versão](https://github.com/Rodriguinaraujo/Clareira/releases/tag/v0.5.2) · [SHA-256](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.2/Clareira-0.5.2-arm64.dmg.sha256)
 
 [Guia de uso](docs/GUIA.md) · [Como funciona](docs/PROJETO.md) · [Créditos e fontes](CREDITOS.md) · [Licença GPL-3.0](LICENSE)
 
 ## Primeiros passos
 
-Abra o [instalador .dmg](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.1/Clareira-0.5.1-arm64.dmg), arraste **Clareira** para **Aplicativos**, ejete a imagem e abra a cópia instalada. Se estiver atualizando, selecione **Auto** para a ventoinha e encerre a versão anterior antes de substituí-la.
+Abra o [instalador .dmg](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.2/Clareira-0.5.2-arm64.dmg), arraste **Clareira** para **Aplicativos**, ejete a imagem e abra a cópia instalada. Se estiver atualizando, selecione **Auto** para a ventoinha e encerre a versão anterior antes de substituí-la.
 
 O instalador tem assinatura ad hoc e não foi notarizado pela Apple. O macOS pode bloquear a abertura.
+
+### Idioma
+
+A partir da versão 0.5.2, use o seletor com o ícone de globo na barra lateral. **Automático** usa português quando o idioma principal do Mac é uma variante do português e inglês em todos os outros casos. Selecione **Português** ou **Inglês** para manter sua preferência entre sessões.
 
 ### O que acontece na primeira abertura?
 
@@ -26,7 +32,7 @@ O instalador tem assinatura ad hoc e não foi notarizado pela Apple. O macOS pod
 | Área | Função |
 | --- | --- |
 | Visão geral | Acompanhar o uso de CPU, memória e armazenamento. |
-| Barra de menus | Abrir a folha ou usar ⌘⇧M com o app ativo para ver gráficos, bateria, rede e processos. |
+| Barra de menus | Clicar no ícone de folha ou usar ⌘⇧M com o app ativo para ver gráficos, bateria, rede e processos. |
 | Análise de disco | Navegar pelas pastas, encontrar arquivos grandes e conferir a localização no Finder. |
 | Limpeza | Revisar categorias e arquivos antes de enviar os itens selecionados à Lixeira. |
 | Desinstalador | Revisar o aplicativo e seus dados associados separadamente. |
@@ -37,7 +43,7 @@ O instalador tem assinatura ad hoc e não foi notarizado pela Apple. O macOS pod
 
 **Antes de limpar**, confira os caminhos selecionados. O espaço dos itens enviados à Lixeira só é liberado ao esvaziá-la. Algumas tarefas de otimização fazem exclusões permanentes e mostram um aviso próprio.
 
-O controle manual da ventoinha é opcional e limitado ao MacBook Pro M1 de uma ventoinha (`MacBookPro17,1`). Consulte o [guia de operação e remoção do serviço](docs/GUIA.md#ventoinha) antes de autorizar o auxiliar de sistema.
+O controle manual da ventoinha é opcional e limitado ao MacBook Pro M1 de uma ventoinha (`MacBookPro17,1`). Consulte o [guia de operação e remoção do serviço](docs/GUIA.md#ventoinha) antes de autorizar o auxiliar de sistema. Ao atualizar, a nova assinatura pode exigir que você autorize o serviço novamente pelo menu **Janela**.
 
 ## Desenvolvimento
 
@@ -48,14 +54,14 @@ Para compilar o app a partir do código-fonte, instale as ferramentas de linha d
 open dist/Clareira.app
 ```
 
-Para testar a primeira abertura e gerar o instalador, use os comandos a seguir.
+Para testar a primeira abertura, verificar as traduções e gerar o instalador, use os comandos a seguir.
 
 ```sh
 ./Scripts/test.sh
 ./Scripts/build-dmg.sh
 ```
 
-Os testes de primeira abertura simulam a disponibilidade das dependências. O segundo comando gera uma cópia versionada do app, o instalador e um arquivo de verificação SHA-256 em `dist/`. Para entender a estrutura, os dados locais e os limites da integração, consulte a [documentação técnica](docs/PROJETO.md).
+Os testes simulam a disponibilidade das dependências e verificam a escolha do idioma e os textos com valores dinâmicos. O segundo comando gera uma cópia versionada do app, o instalador e um arquivo de verificação SHA-256 em `dist/`. Para entender a estrutura, os dados locais e os limites da integração, consulte a [documentação técnica](docs/PROJETO.md).
 
 ## Créditos
 

@@ -3,14 +3,16 @@ import SwiftUI
 
 @main
 struct ClareiraApp: App {
+    @AppStorage(AppLanguage.key) private var language = AppLanguage.automatic
     @StateObject private var model = Workspace()
     @NSApplicationDelegateAdaptor(MenuController.self) private var menu
     @Environment(\.openWindow) private var openWindow
 
     var body: some Scene {
         Window("Clareira", id: "main") {
-            WorkspaceView(model: model)
+            WorkspaceView(model: model, language: $language)
                 .frame(minWidth: 910, minHeight: 620)
+                .onChange(of: language) { _, _ in menu.updateLanguage() }
                 .onAppear {
                     menu.configure(model: model) { openWindow(id: "main") }
                 }
@@ -18,10 +20,10 @@ struct ClareiraApp: App {
         .defaultSize(width: 1060, height: 730)
         .commands {
             CommandGroup(after: .windowArrangement) {
-                Button("Instalar ou reparar controle da ventoinha…") { menu.manageFan(remove: false) }
-                Button("Remover controle da ventoinha…") { menu.manageFan(remove: true) }
+                Button(L("Instalar ou reparar controle da ventoinha…")) { menu.manageFan(remove: false) }
+                Button(L("Remover controle da ventoinha…")) { menu.manageFan(remove: true) }
                 Divider()
-                Button("Mostrar monitor do Clareira") { menu.toggle() }
+                Button(L("Mostrar monitor do Clareira")) { menu.toggle() }
                     .keyboardShortcut("m", modifiers: [.command, .shift])
             }
         }
@@ -103,15 +105,15 @@ final class Workspace: ObservableObject {
     func locateMole() {
         guard !working else { return }
         let panel = NSOpenPanel()
-        panel.message = "Escolha o arquivo mo na pasta bin da sua instalação do Homebrew."
-        panel.prompt = "Usar executável"
+        panel.message = L("Escolha o arquivo mo na pasta bin da sua instalação do Homebrew.")
+        panel.prompt = L("Usar executável")
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         if let bin = installation?.url.deletingLastPathComponent() { panel.directoryURL = bin }
         guard panel.runModal() == .OK, let url = panel.url else { return }
         guard ["mo", "mole"].contains(url.lastPathComponent),
               let executable = MoleInstallation(url: url), executable.hasComponents else {
-            checkError = "Escolha mo ou mole de uma instalação completa do Mole."
+            checkError = L("Escolha mo ou mole de uma instalação completa do Mole.")
             statusError = checkError
             return
         }
@@ -139,11 +141,11 @@ final class Workspace: ObservableObject {
         do {
             let result = try await Mole.execute(found, ["--version"])
             guard found.hasComponents, let version = MoleInstallation.version(in: Mole.plainText(String(decoding: result.stdout, as: UTF8.self))) else {
-                checkError = "O Mole não informou uma versão válida ou faltam componentes."
+                checkError = L("O Mole não informou uma versão válida ou faltam componentes.")
                 return
             }
             moleVersion = version
-        } catch { checkError = "Não foi possível verificar a instalação do Mole." }
+        } catch { checkError = L("Não foi possível verificar a instalação do Mole.") }
     }
 
     func refresh() async {
@@ -158,15 +160,15 @@ final class Workspace: ObservableObject {
             snapshotTime = .now
             snapshotWarning = result.stderr
         } catch {
-            statusError = "Verifique o executável do Mole e tente atualizar novamente."
+            statusError = L("Verifique o executável do Mole e tente atualizar novamente.")
         }
     }
 
     func chooseFolder() {
         guard !scanning else { return }
         let panel = NSOpenPanel()
-        panel.prompt = "Analisar"
-        panel.message = "Escolha uma pasta ou volume para medir o uso do disco."
+        panel.prompt = L("Analisar")
+        panel.message = L("Escolha uma pasta ou volume para medir o uso do disco.")
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.directoryURL = folder ?? FileManager.default.homeDirectoryForCurrentUser
@@ -215,13 +217,13 @@ final class Workspace: ObservableObject {
                                 totalFiles: raw.totalFiles, scanStatus: raw.scanStatus)
             }.value
         } catch {
-            diskError = "Verifique se o Clareira tem acesso à pasta e tente novamente."
+            diskError = L("Verifique se o Clareira tem acesso à pasta e tente novamente.")
         }
     }
 
     func requestTrash(_ entry: DiskScan.Entry) {
         guard let folder, let request = TrashRequest(entry: entry, folder: folder) else {
-            diskNotice = "Item inacessível ou alterado. Atualize a análise e tente novamente."
+            diskNotice = L("Item inacessível ou alterado. Atualize a análise e tente novamente.")
             return
         }
         pendingTrash = request
@@ -238,14 +240,14 @@ final class Workspace: ObservableObject {
         }
         moving = false
         if moved {
-            diskNotice = "Item enviado à Lixeira • " + request.entry.name
+            diskNotice = L("Item enviado à Lixeira • ") + request.entry.name
             if case .ready = cleanup {
                 cleanup = .idle
                 selected.removeAll()
             }
             await analyze(folder, direction: .reload)
         } else {
-            diskNotice = "Não foi possível mover o item. Verifique se houve alterações e se você tem permissão."
+            diskNotice = L("Não foi possível mover o item. Verifique se houve alterações e se você tem permissão.")
         }
     }
 
@@ -265,7 +267,7 @@ final class Workspace: ObservableObject {
         do {
             cleanup = .ready(try await CleanupPreview.generate(installation))
         } catch {
-            cleanup = .failed("Verifique as permissões do Mole e gere uma nova prévia.")
+            cleanup = .failed(L("Verifique as permissões do Mole e gere uma nova prévia."))
         }
     }
 
@@ -274,7 +276,7 @@ final class Workspace: ObservableObject {
         let items = selection
         guard !items.isEmpty else { return }
         guard Date().timeIntervalSince(preview.created) < 600 else {
-            cleanup = .failed("A prévia expirou após 10 minutos. Gere uma nova para revisar os itens atuais.")
+            cleanup = .failed(L("A prévia expirou após 10 minutos. Gere uma nova para revisar os itens atuais."))
             return
         }
         cleanup = .cleaning(0, items.count)
@@ -326,6 +328,7 @@ enum Section: String, CaseIterable, Identifiable {
 
 struct WorkspaceView: View {
     @ObservedObject var model: Workspace
+    @Binding var language: AppLanguage
     @StateObject private var installers = Installers()
     @StateObject private var optimizer = Optimizer()
     @StateObject private var uninstaller = Uninstaller()
@@ -347,43 +350,44 @@ struct WorkspaceView: View {
                 case .uninstall: UninstallView(workspace: model, tool: uninstaller)
                 }
             }
+            .id(language)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(Color(nsColor: .windowBackgroundColor))
         }
-        .alert("O Clareira precisa do Mole", isPresented: Binding(
+        .alert(L("O Clareira precisa do Mole"), isPresented: Binding(
             get: { model.setupOffer != nil },
             set: { if !$0 { model.setupOffer = nil } }
         ), presenting: model.setupOffer) { offer in
             if let brew = offer.brew {
-                Button("Instalar Mole") {
+                Button(L("Instalar Mole")) {
                     model.section = .updates
                     Task { await model.runBrew(approvedInstall: brew) }
                 }
             } else {
-                Button("Obter Homebrew") {
+                Button(L("Obter Homebrew")) {
                     model.section = .updates
-                    NSWorkspace.shared.open(URL(string: "https://brew.sh/pt-br/")!)
+                    NSWorkspace.shared.open(AppLanguage.homebrewURL)
                 }
             }
-            Button("Localizar Mole…") {
+            Button(L("Localizar Mole…")) {
                 model.section = .updates
                 Task { model.locateMole() }
             }
-            Button("Agora não", role: .cancel) {}
+            Button(L("Agora não"), role: .cancel) {}
         } message: { offer in
             if let brew = offer.brew {
-                Text("O Mole fornece a análise e a limpeza do Mac. Quer instalá-lo agora? O Homebrew baixará o Mole e as dependências necessárias.\n\n\(brew.path) install mole")
+                Text(L("O Mole fornece a análise e a limpeza do Mac. Quer instalá-lo agora? O Homebrew baixará o Mole e as dependências necessárias.\n\n%@ install mole", brew.path))
             } else {
-                Text("O Mole e o Homebrew não foram encontrados. Instale o Homebrew pelo site oficial e volte ao Clareira para instalar o Mole. Se já tem o Mole, localize o executável.")
+                Text(L("O Mole e o Homebrew não foram encontrados. Instale o Homebrew pelo site oficial e volte ao Clareira para instalar o Mole. Se já tem o Mole, localize o executável."))
             }
         }
-        .alert("Histórico incompleto", isPresented: $model.historyError) {
+        .alert(L("Histórico incompleto"), isPresented: $model.historyError) {
             Button("OK") {}
         } message: {
-            Text("Um item foi enviado à Lixeira, mas o Clareira não conseguiu salvar o registro.")
+            Text(L("Um item foi enviado à Lixeira, mas o Clareira não conseguiu salvar o registro."))
         }
         .tint(Palette.teal)
-        .environment(\.locale, Locale(identifier: "pt_BR"))
+        .environment(\.locale, AppLanguage.locale)
         .task(id: phase == .active ? model.section : nil) {
             guard phase == .active else { return }
             if uninstaller.progress == nil && !installers.searching && !installers.moving && !uninstaller.removing && optimizer.running == nil {
@@ -421,7 +425,7 @@ struct WorkspaceView: View {
                             Image(systemName: item.icon)
                                 .frame(width: 20)
                                 .foregroundStyle(model.section == item ? Palette.teal : Color.secondary)
-                            Text(item.rawValue)
+                            Text(L(item.rawValue))
                                 .lineLimit(1).minimumScaleFactor(0.9)
                                 .font(.system(size: 13, weight: model.section == item ? .semibold : .medium))
                             Spacer(minLength: 0)
@@ -440,12 +444,23 @@ struct WorkspaceView: View {
             Spacer()
 
             VStack(alignment: .leading, spacing: 8) {
-                Label(model.installation == nil ? "Mole não encontrado" : (model.checkError.isEmpty ? model.moleVersion.map { "Mole " + $0 } ?? "Verificando Mole…" : "Verifique o Mole"),
+                Picker(selection: $language) {
+                    ForEach(AppLanguage.allCases, id: \.self) { option in
+                        Text(option.title).tag(option)
+                    }
+                } label: {
+                    Label(L("Idioma"), systemImage: "globe").labelStyle(.iconOnly)
+                }
+                .pickerStyle(.menu)
+                .id(language)
+                .help(L("Idioma"))
+                .padding(.bottom, 3)
+                Label(model.installation == nil ? L("Mole não encontrado") : (model.checkError.isEmpty ? model.moleVersion.map { "Mole " + $0 } ?? L("Verificando Mole…") : L("Verifique o Mole")),
                       systemImage: model.moleVersion == nil ? "circle.dashed" : "checkmark.circle.fill")
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(model.moleVersion == nil ? Color.secondary : Palette.teal)
-                    .help(model.installation?.url.path ?? "Instale com brew install mole ou localize o executável.")
-                Button("Localizar Mole…", action: model.locateMole)
+                    .help(model.installation?.url.path ?? L("Instale com brew install mole ou localize o executável."))
+                Button(L("Localizar Mole…"), action: model.locateMole)
                     .font(.caption)
                     .disabled(model.working || uninstaller.progress != nil || installers.searching)
             }
@@ -537,8 +552,8 @@ struct MessagePanel: View {
 
 struct MissingMole: View {
     var body: some View {
-        MessagePanel(title: "Mole não encontrado",
-                     detail: "Abra Atualizações para instalar o Mole com o Homebrew ou localizar o executável.",
+        MessagePanel(title: L("Mole não encontrado"),
+                     detail: L("Abra Atualizações para instalar o Mole com o Homebrew ou localizar o executável."),
                      icon: "terminal")
     }
 }

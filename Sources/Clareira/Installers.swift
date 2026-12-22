@@ -7,7 +7,7 @@ struct Installer: Identifiable, Sendable {
     var size: Int64 { Int64(stamp.size) }
     var date: String {
         stamp.modified.formatted(.dateTime.day().month(.abbreviated).year().hour().minute()
-            .locale(Locale(identifier: "pt_BR")))
+            .locale(AppLanguage.locale))
     }
 
     init?(_ path: String, within folder: URL?) {
@@ -27,9 +27,9 @@ enum InstallerAge: Int, CaseIterable {
     case month = 30, quarter = 90, all = 0
     var label: String {
         switch self {
-        case .month: "30 dias ou mais"
-        case .quarter: "90 dias ou mais"
-        case .all: "Todas as datas"
+        case .month: L("30 dias ou mais")
+        case .quarter: L("90 dias ou mais")
+        case .all: L("Todas as datas")
         }
     }
 }
@@ -84,7 +84,7 @@ final class Installers: ObservableObject {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
-        panel.prompt = "Buscar instaladores"
+        panel.prompt = L("Buscar instaladores")
         panel.directoryURL = folder ?? FileManager.default.homeDirectoryForCurrentUser
         guard panel.runModal() == .OK, let url = panel.url else { return }
         Task { await scan(installation, in: url.standardizedFileURL.resolvingSymlinksInPath()) }
@@ -107,7 +107,7 @@ final class Installers: ObservableObject {
             scanDate = .now
             scanned = true
         } catch {
-            message = "A busca foi interrompida. Confira as permissões e a instalação do Mole ou escolha uma pasta menor."
+            message = L("A busca foi interrompida. Confira as permissões e a instalação do Mole ou escolha uma pasta menor.")
         }
     }
 
@@ -120,7 +120,7 @@ final class Installers: ObservableObject {
         var failed = [String]()
         var bytes: Int64 = 0
         for (index, item) in chosen.enumerated() {
-            message = "Movendo item \(index + 1) de \(chosen.count)…"
+            message = L("Movendo item %@ de %@…", index + 1, chosen.count)
             if await Task.detached(priority: .userInitiated, operation: { item.stamp.moveToTrash(item.url) }).value {
                 await workspace.record(journal, url: item.url, bytes: item.size)
                 moved.insert(item.id)
@@ -132,9 +132,9 @@ final class Installers: ObservableObject {
         files.removeAll { moved.contains($0.id) }
         selected.removeAll()
         if !moved.isEmpty { workspace.invalidateFileViews() }
-        var result = "Na Lixeira • \(moved.count) de \(chosen.count) • \(displayBytes(bytes))"
+        var result = L("Na Lixeira • %@ de %@ • %@", moved.count, chosen.count, displayBytes(bytes))
         if !failed.isEmpty {
-            result += "\nItens alterados ou inacessíveis. Atualize a busca antes de tentar novamente.\n" + failed.joined(separator: "\n")
+            result += L("\nItens alterados ou inacessíveis. Atualize a busca antes de tentar novamente.\n") + failed.joined(separator: "\n")
         }
         message = result
         moving = false
