@@ -31,7 +31,7 @@ A versão de referência é 1.77.0. O formato das prévias, os campos JSON e as 
 
 1. Incremente a versão e o número de build em `Scripts/build-app.sh`. A versão deve corresponder à tag sem o prefixo `v`.
 2. Execute `./Scripts/test.sh` e `./Scripts/build-dmg.sh` em Apple Silicon. Na máquina de publicação, execute `./Scripts/sign-release.sh`. A chave privada fica nas Chaves do macOS na conta `local.clareira.mac`. Mantenha uma cópia de segurança privada e nunca a inclua no repositório.
-3. Publique os três arquivos indicados pelo script na mesma Release estável marcada como mais recente. O GitHub deve servir `appcast.xml` sem alterações em `releases/latest/download/appcast.xml`. O XML aponta para o DMG versionado. Não modifique arquivos depois de assiná-los.
+3. Publique os quatro arquivos indicados pelo script na mesma Release estável marcada como mais recente, com a tag exata `v<versão>`. Inclua o DMG, o SHA-256, o XML e `ClareiraFan.sig`. O último é uma assinatura Ed25519 em Base64, separada do pacote para evitar que a inclusão do arquivo mude o próprio CDHash assinado. O script lê o app montado em modo somente leitura e verifica a assinatura gerada com a chave pública embutida. Preserve o arquivo nas Releases anteriores. O GitHub deve servir `appcast.xml` sem alterações em `releases/latest/download/appcast.xml`. O XML aponta para o DMG versionado. Não modifique arquivos depois de assiná-los.
 4. Confira a atualização a partir da versão anterior instalada em Aplicativos. Releases sem XML oferecem apenas instalação manual. A 0.5.2 ainda não tem o atualizador.
 
 ## Dados e permissões
@@ -42,7 +42,9 @@ A versão de referência é 1.77.0. O formato das prévias, os campos JSON e as 
 
 ## Serviço opcional de ventoinha
 
-O [instalador](../Sources/Clareira/FanInstaller.swift) registra um serviço launchd mediante autorização administrativa. A comunicação por [XPC](../Sources/Clareira/FanIPC.swift) limita as solicitações à consulta do modo e à escolha entre Auto, Resfriar e Máx. O auxiliar verifica a conta e a assinatura do cliente. Uma nova compilação com outra assinatura pode exigir reparo do serviço.
+O [instalador](../Sources/Clareira/FanInstaller.swift) registra um serviço launchd mediante autorização administrativa. A comunicação por [XPC](../Sources/Clareira/FanIPC.swift) limita as solicitações à consulta do modo e à escolha entre Auto, Resfriar e Máx. No primeiro uso o administrador fixa a conta, o CDHash inicial e a política `fan-v1`. Preserve o binário do auxiliar nas atualizações comuns. O app confere o CDHash do serviço instalado contra o do auxiliar empacotado. Um binário diferente, inclusive se recompilado por outra ferramenta, pode exigir nova autorização.
+
+O canal inicial só pode solicitar um canal privado. O [intermediário](../Scripts/FanBroker.swift) exige a identidade inicial ou uma assinatura do projeto sobre a mensagem específica definida em [FanTrust.swift](../Sources/Clareira/FanTrust.swift). O processo sem privilégios baixa a assinatura da tag correspondente e valida o cache. O serviço repete a validação usando sua própria chave pública e exige que o macOS confira o CDHash do remetente no canal privado. Copiar o arquivo público não autoriza outro binário. A conta é verificada em ambos os canais. O serviço não acessa a rede nem recebe caminhos para executar. A assinatura não expira por versão. Para revogar uma versão já autorizada, será preciso atualizar o auxiliar e sua política.
 
 O [controlador](../Scripts/FanHelper.swift) monitora a temperatura, a pressão térmica, a resposta da ventoinha e o prazo de cinco minutos. Alternar entre os modos manuais preserva o prazo. O serviço tenta restaurar Auto ao atingir o limite, perder leituras, perder a conexão ou encontrar uma condição térmica inadequada. Uma interrupção forçada do serviço pode impedir a restauração. O recurso depende de interfaces privadas e tem suporte restrito ao modelo indicado no [guia](GUIA.md#ventoinha).
 

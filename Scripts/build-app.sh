@@ -28,7 +28,7 @@ cat > "$agent/Contents/Info.plist" <<'AGENT'
 AGENT
 codesign --force --sign - "$agent"
 swift Scripts/Icon.swift "$app/Contents/Resources/Clareira.icns"
-swiftc -target "$(uname -m)-apple-macosx14.0" -O -D FAN_HELPER Sources/Clareira/Thermal.swift Sources/Clareira/FanIPC.swift Scripts/FanHelper.swift -o "$app/Contents/MacOS/ClareiraFan"
+swiftc -target "$(uname -m)-apple-macosx14.0" -O -D FAN_HELPER Sources/Clareira/Thermal.swift Sources/Clareira/FanIPC.swift Sources/Clareira/FanTrust.swift Scripts/FanBroker.swift Scripts/FanHelper.swift -o "$app/Contents/MacOS/ClareiraFan"
 codesign --force --options runtime --sign - "$app/Contents/MacOS/ClareiraFan"
 install -m 755 "$binary_directory/Clareira" "$app/Contents/MacOS/Clareira"
 
@@ -42,8 +42,8 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
     <key>CFBundleExecutable</key><string>Clareira</string>
     <key>CFBundleIdentifier</key><string>local.clareira.mac</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>0.5.3</string>
-    <key>CFBundleVersion</key><string>14</string>
+    <key>CFBundleShortVersionString</key><string>0.5.4</string>
+    <key>CFBundleVersion</key><string>15</string>
     <key>SUFeedURL</key><string>https://github.com/Rodriguinaraujo/Clareira/releases/latest/download/appcast.xml</string>
     <key>SUPublicEDKey</key><string>g6iB8EtpuPKRrKDQO+1pLyu6beH1kyxjx6XVjegqBJ4=</string>
     <key>SUEnableAutomaticChecks</key><false/>

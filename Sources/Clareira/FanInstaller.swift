@@ -22,23 +22,27 @@ enum FanInstaller {
         Bundle.main.object(forInfoDictionaryKey: "ClareiraFanHash") as? String
     }
 
-    static var installed: Bool {
-        guard let client, let helper,
+    static var installed: Bool { initialClient != nil }
+
+    static var initialClient: String? {
+        guard let helper, FanTrust.validHash(helper),
               let data = try? Data(contentsOf: URL(fileURLWithPath: FanIPC.plist)),
               let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
-              plist["ProgramArguments"] as? [String] == [FanIPC.executable, String(getuid()), client] else { return false }
+              let args = plist["ProgramArguments"] as? [String], args.count == 4,
+              args[0] == FanIPC.executable, args[1] == String(getuid()),
+              FanTrust.validHash(args[2]), args[3] == FanTrust.policy else { return nil }
         var code: SecStaticCode?
         guard SecStaticCodeCreateWithPath(URL(fileURLWithPath: FanIPC.executable) as CFURL, [], &code) == errSecSuccess,
-              let code else { return false }
-        return hash(code) == helper
+              let code, hash(code) == helper else { return nil }
+        return args[2]
     }
 
     // Only invoked by the install/remove actions. No runtime command goes through a shell.
     static func manage(remove: Bool) -> Bool {
-        guard let client, let helper, helper.count == 40, helper.allSatisfy({ $0.isHexDigit }),
+        guard let client, FanTrust.validHash(client), let helper, FanTrust.validHash(helper),
               let binary = Bundle.main.url(forAuxiliaryExecutable: "ClareiraFan") else { return false }
         let definition: [String: Any] = [
-            "Label": FanIPC.name, "ProgramArguments": [FanIPC.executable, String(getuid()), client],
+            "Label": FanIPC.name, "ProgramArguments": [FanIPC.executable, String(getuid()), client, FanTrust.policy],
             "MachServices": [FanIPC.name: true], "ExitTimeOut": 15
         ]
         guard let data = try? PropertyListSerialization.data(fromPropertyList: definition, format: .xml, options: 0),
@@ -46,10 +50,10 @@ enum FanInstaller {
         let script = #"""
         on run argv
             set cmd to "/bin/sh -c " & quoted form of (item 1 of argv) & " clareira"
-            repeat with i from 2 to 5
+            repeat with i from 2 to 4
                 set cmd to cmd & " " & quoted form of (item i of argv)
             end repeat
-            do shell script cmd with administrator privileges with prompt (item 6 of argv)
+            do shell script cmd with administrator privileges with prompt (item 5 of argv)
         end run
         """#
         let prepare = #"""
@@ -84,6 +88,6 @@ enum FanInstaller {
         worker.standardOutput = FileHandle.nullDevice
         do { try worker.run() } catch { return false }
         worker.waitUntilExit()
-        return worker.terminationStatus == 0 && installed != remove
+        return worker.terminationStatus == 0 && (remove ? !FileManager.default.fileExists(atPath: FanIPC.plist) : initialClient == client)
     }
 }

@@ -32,7 +32,11 @@ No primeiro uso, autorize a instalação pelo macOS ou escolha **Janela → Inst
 
 O prazo de cinco minutos começa com o primeiro modo manual e não reinicia ao alternar entre Resfriar e Máx. A sessão continua ao fechar o painel. O auxiliar tenta restaurar Auto no fim do prazo, ao encerrar o Clareira, ao perder a conexão, se a CPU superar 80 °C, se houver pressão térmica, se a rotação não responder ou se as leituras necessárias falharem. Uma interrupção forçada do auxiliar pode impedir a restauração. Confira o modo no painel e use Auto se necessário.
 
-O serviço do sistema `local.clareira.mac.fan` é ativado sob demanda pelo launchd. A instalação grava o binário em `/Library/PrivilegedHelperTools/local.clareira.mac.fan` e o registro em `/Library/LaunchDaemons/local.clareira.mac.fan.plist`. O canal XPC verifica as assinaturas dos dois executáveis e a conta que instalou o serviço. A versão local usa assinaturas ad hoc. Uma alteração na assinatura do app ou do auxiliar requer nova autorização. O Clareira não armazena senha.
+O serviço do sistema `local.clareira.mac.fan` é ativado sob demanda pelo launchd. A instalação grava o binário em `/Library/PrivilegedHelperTools/local.clareira.mac.fan` e o registro em `/Library/LaunchDaemons/local.clareira.mac.fan.plist`. O canal XPC verifica as assinaturas dos dois executáveis e a conta que instalou o serviço. Ao migrar da 0.5.3 ou anterior, selecione **Auto** e depois **Janela → Instalar ou reparar controle da ventoinha…**. Autorize a troca do auxiliar uma vez. A cópia que recebeu essa autorização funciona offline.
+
+Em cada atualização oficial compatível a partir da 0.5.4, o primeiro comando da ventoinha consulta o arquivo público `ClareiraFan.sig` da versão no GitHub. O app verifica e guarda a assinatura localmente. Sem rede e sem uma assinatura válida em cache, o app recusa o comando. Reconecte-se e tente de novo. A consulta ocorre ao usar a ventoinha, mesmo se a verificação automática de novas versões estiver desativada. Nenhuma leitura dos sensores é enviada.
+
+O Clareira não armazena senha. Outra conta, um auxiliar diferente ou a reinstalação do serviço exigem autorização administrativa. Uma compilação própria não recebe autorização da assinatura de outra cópia.
 
 Para desinstalar, selecione **Auto** e depois **Janela → Remover controle da ventoinha…** antes de apagar o app. A remoção também exige autorização de administrador.
 
@@ -78,4 +82,4 @@ Em **Atualizações**, a verificação local mostra a versão detectada ao inici
 
 A partir da versão 0.5.3, o Clareira consulta a última Release estável do GitHub na abertura e a cada 24 horas enquanto está em execução. Desative a opção em **Atualizações** se preferir usar apenas **Verificar agora**. Quando aparecer o indicador na barra lateral, salve seu trabalho, aguarde o fim das operações, selecione Auto na ventoinha e clique em **Atualizar Clareira…**. Confirme a atualização e a reinicialização na janela do Sparkle. Se o pacote falhar na verificação, interrompa a instalação e confira a Release oficial.
 
-Para atualizar manualmente a partir da versão 0.5.2 ou usar um pacote local, use **Abrir atualização .dmg…** e selecione o novo pacote local. Coloque a ventoinha em Auto, encerre o app e substitua a cópia em Aplicativos. O histórico de limpezas fica na Biblioteca do usuário. Uma alteração da assinatura exige autorizar o serviço da ventoinha novamente pelo menu Janela.
+Para atualizar manualmente a partir da versão 0.5.2 ou usar um pacote local, use **Abrir atualização .dmg…** e selecione o novo pacote local. Coloque a ventoinha em Auto, encerre o app e substitua a cópia em Aplicativos. O histórico de limpezas fica na Biblioteca do usuário. Consulte as condições de autorização na seção [Ventoinha](#ventoinha).

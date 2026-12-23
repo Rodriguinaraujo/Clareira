@@ -13,3 +13,8 @@ swiftc -module-cache-path .build/module-cache Sources/Clareira/Language.swift Te
 
 swiftc -module-cache-path .build/module-cache Sources/Clareira/GitHubRelease.swift Tests/ClareiraTests/GitHubReleaseTests.swift -o .build/release-tests
 .build/release-tests
+
+swiftc -module-cache-path .build/module-cache -D FAN_TRUST_TEST Sources/Clareira/Fan{IPC,Trust}.swift Scripts/FanBroker.swift Tests/ClareiraTests/FanTrustTests.swift -o .build/fan-trust-tests
+codesign -f -s - -i local.clareira.fan-tests --options runtime .build/fan-trust-tests
+client=$(codesign -dv --verbose=4 .build/fan-trust-tests 2>&1 | awk -F= '/^CDHash=/{print $2}')
+.build/fan-trust-tests "$client"

@@ -4,9 +4,9 @@
 
 **Monitor and maintain your Mac in English or Portuguese.** Clareira is an independent SwiftUI app that uses the [Mole CLI](https://github.com/tw93/Mole). The official Mole desktop app is available at [mole.fit](https://mole.fit/).
 
-[![Download Clareira 0.5.3 for Apple Silicon (.dmg)](https://img.shields.io/badge/Download_Clareira_0.5.3-DMG-0A6552?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.3/Clareira-0.5.3-arm64.dmg)
+[![Download Clareira 0.5.4 for Apple Silicon (.dmg)](https://img.shields.io/badge/Download_Clareira_0.5.4-DMG-0A6552?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.4/Clareira-0.5.4-arm64.dmg)
 
-**Apple Silicon (ARM64) · macOS 14 or later** · [Release notes](https://github.com/Rodriguinaraujo/Clareira/releases/tag/v0.5.3) · [SHA-256](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.3/Clareira-0.5.3-arm64.dmg.sha256)
+**Apple Silicon (ARM64) · macOS 14 or later** · [Release notes](https://github.com/Rodriguinaraujo/Clareira/releases/tag/v0.5.4) · [SHA-256](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.4/Clareira-0.5.4-arm64.dmg.sha256)
 
 [User guide (PT)](docs/GUIA.md) · [How it works (PT)](docs/PROJETO.md) · [Credits and sources (PT)](CREDITOS.md) · [GPL-3.0 license](LICENSE)
 
@@ -16,7 +16,7 @@
 
 ## Getting started
 
-If you are updating, switch fan control to **Auto** and quit the previous version first. Open the [disk image](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.3/Clareira-0.5.3-arm64.dmg), drag **Clareira** to **Applications**, eject the disk image, and open the installed copy.
+If you are updating, switch fan control to **Auto** and quit the previous version first. Open the [disk image](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.4/Clareira-0.5.4-arm64.dmg), drag **Clareira** to **Applications**, eject the disk image, and open the installed copy.
 
 The app is signed ad hoc. Apple has not notarized it, so macOS may prevent it from opening.
 
@@ -51,7 +51,11 @@ Use the globe menu at the bottom of the sidebar. **Automatic** selects Portugues
 
 **Before cleaning**, review the selected paths. Items in the Trash still use disk space until you empty it. Some optimization tasks permanently delete data and display a separate warning.
 
-Optional manual fan control is limited to the single-fan M1 MacBook Pro (`MacBookPro17,1`). Review the [service installation and removal guide (PT)](docs/GUIA.md#ventoinha) before authorizing the system helper. After an update, the new signature may require you to authorize the service again from the **Window** menu.
+Optional manual fan control is limited to the single-fan M1 MacBook Pro (`MacBookPro17,1`). Review the [service installation and removal guide (PT)](docs/GUIA.md#ventoinha) before authorizing the system helper.
+
+### Fan control in 0.5.4
+
+If you already use manual fan control, choose **Window → Install or repair fan control…** and authorize the migration once. On subsequent official releases with the same helper, the first fan command automatically downloads and verifies `ClareiraFan.sig` from GitHub. Clareira caches the signature for offline use. If verification fails, connect to the internet and try again. Replacing the helper or reinstalling the service requires authorization.
 
 ## Development
 

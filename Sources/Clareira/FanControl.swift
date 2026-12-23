@@ -6,6 +6,7 @@ final class FanControl: ObservableObject {
     @Published private(set) var manual = false
     @Published private(set) var busy = false
     @Published private(set) var message: String?
+    private var broker: NSXPCConnection?
     private var channel: NSXPCConnection?
     private var generation = UUID()
     private var polling: Task<Void, Never>?
@@ -15,6 +16,8 @@ final class FanControl: ObservableObject {
         polling?.cancel()
         channel?.invalidate()
         channel = nil
+        broker?.invalidate()
+        broker = nil
         manual = false
         busy = false
     }
@@ -52,21 +55,12 @@ final class FanControl: ObservableObject {
         message = L("Serviço desconectado. Verifique o modo Auto e repare o serviço pelo menu Janela.")
     }
 
+    private func failure(_ token: UUID) -> @Sendable () -> Void {
+        { [weak self] in Task { @MainActor in self?.disconnected(token) } }
+    }
+
     private func proxy() -> FanProtocol? {
-        guard let hash = FanInstaller.helper else { return nil }
-        let token = generation
-        let fail: @Sendable () -> Void = { [weak self] in
-            Task { @MainActor in self?.disconnected(token) }
-        }
-        if channel == nil {
-            let connection = NSXPCConnection(machServiceName: FanIPC.name, options: .privileged)
-            connection.remoteObjectInterface = NSXPCInterface(with: FanProtocol.self)
-            connection.setCodeSigningRequirement("cdhash H\"\(hash)\"")
-            connection.interruptionHandler = fail
-            connection.invalidationHandler = fail
-            channel = connection
-            connection.resume()
-        }
+        let fail = failure(generation)
         return channel?.remoteObjectProxyWithErrorHandler { _ in fail() } as? FanProtocol
     }
 
@@ -74,10 +68,49 @@ final class FanControl: ObservableObject {
         guard !busy else { return }
         guard installed else { manage(remove: false, then: choice); return }
         let token = generation
-        guard let remote = proxy() else { disconnected(token); return }
         busy = true
         message = nil
         polling?.cancel()
+        if channel != nil { send(choice, token: token); return }
+        guard let client = FanInstaller.client, let initial = FanInstaller.initialClient,
+              let helper = FanInstaller.helper else { disconnected(token); return }
+        Task { [self] in
+            let signature = await FanTicket.load(client: client, initial: initial)
+            guard token == generation else { return }
+            guard let signature else {
+                busy = false
+                message = L("Não foi possível validar esta versão. Confira a internet e use uma versão oficial do Clareira.")
+                return
+            }
+            let fail = failure(token)
+            let connection = NSXPCConnection(machServiceName: FanIPC.name, options: .privileged)
+            connection.remoteObjectInterface = NSXPCInterface(with: FanBrokerProtocol.self)
+            connection.setCodeSigningRequirement("cdhash H\"\(helper)\"")
+            connection.interruptionHandler = fail
+            connection.invalidationHandler = fail
+            broker = connection
+            connection.resume()
+            guard let remote = connection.remoteObjectProxyWithErrorHandler({ _ in fail() }) as? FanBrokerProtocol
+            else { disconnected(token); return }
+            remote.connect(client, signature: signature) { @Sendable [weak self] endpoint in
+                guard let endpoint else { fail(); return }
+                let session = NSXPCConnection(listenerEndpoint: endpoint)
+                session.setCodeSigningRequirement("cdhash H\"\(helper)\"")
+                session.remoteObjectInterface = NSXPCInterface(with: FanProtocol.self)
+                session.interruptionHandler = fail
+                session.invalidationHandler = fail
+                Task { @MainActor in
+                    guard let self, self.generation == token else { session.invalidate(); return }
+                    self.channel = session
+                    session.resume()
+                    self.send(choice, token: token)
+                }
+            }
+        }
+    }
+
+    private func send(_ choice: FanMode, token: UUID) {
+        guard let remote = proxy() else { disconnected(token); return }
         remote.select(choice.rawValue) { @Sendable [weak self] result in
             Task { @MainActor in
                 guard let self, self.generation == token else { return }

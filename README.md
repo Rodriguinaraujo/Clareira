@@ -4,9 +4,9 @@
 
 **Manutenção e monitoramento do macOS em português e inglês**, com uma interface nativa em SwiftUI para o [Mole CLI](https://github.com/tw93/Mole). O Clareira é um projeto independente. O aplicativo gráfico oficial do Mole está disponível em [mole.fit](https://mole.fit/).
 
-[![Baixar Clareira 0.5.3 para Mac com Apple Silicon (.dmg)](https://img.shields.io/badge/Baixar_Clareira_0.5.3-DMG-0A6552?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.3/Clareira-0.5.3-arm64.dmg)
+[![Baixar Clareira 0.5.4 para Mac com Apple Silicon (.dmg)](https://img.shields.io/badge/Baixar_Clareira_0.5.4-DMG-0A6552?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.4/Clareira-0.5.4-arm64.dmg)
 
-**Apple Silicon (ARM64) · macOS 14 ou posterior** · [Notas da versão](https://github.com/Rodriguinaraujo/Clareira/releases/tag/v0.5.3) · [SHA-256](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.3/Clareira-0.5.3-arm64.dmg.sha256)
+**Apple Silicon (ARM64) · macOS 14 ou posterior** · [Notas da versão](https://github.com/Rodriguinaraujo/Clareira/releases/tag/v0.5.4) · [SHA-256](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.4/Clareira-0.5.4-arm64.dmg.sha256)
 
 [Guia de uso](docs/GUIA.md) · [Como funciona](docs/PROJETO.md) · [Créditos e fontes](CREDITOS.md) · [Licença GPL-3.0](LICENSE)
 
@@ -16,7 +16,7 @@
 
 ## Primeiros passos
 
-Abra o [instalador .dmg](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.3/Clareira-0.5.3-arm64.dmg), arraste **Clareira** para **Aplicativos**, ejete a imagem e abra a cópia instalada. Se estiver atualizando, selecione **Auto** para a ventoinha e encerre a versão anterior antes de substituí-la.
+Abra o [instalador .dmg](https://github.com/Rodriguinaraujo/Clareira/releases/download/v0.5.4/Clareira-0.5.4-arm64.dmg), arraste **Clareira** para **Aplicativos**, ejete a imagem e abra a cópia instalada. Se estiver atualizando, selecione **Auto** para a ventoinha e encerre a versão anterior antes de substituí-la.
 
 O instalador tem assinatura ad hoc e não foi notarizado pela Apple. O macOS pode bloquear a abertura.
 
@@ -51,7 +51,11 @@ A partir da versão 0.5.2, use o seletor com o ícone de globo na barra lateral.
 
 **Antes de limpar**, confira os caminhos selecionados. O espaço dos itens enviados à Lixeira só é liberado ao esvaziá-la. Algumas tarefas de otimização fazem exclusões permanentes e mostram um aviso próprio.
 
-O controle manual da ventoinha é opcional e limitado ao MacBook Pro M1 de uma ventoinha (`MacBookPro17,1`). Consulte o [guia de operação e remoção do serviço](docs/GUIA.md#ventoinha) antes de autorizar o auxiliar de sistema. Ao atualizar, a nova assinatura pode exigir que você autorize o serviço novamente pelo menu **Janela**.
+O controle manual da ventoinha é opcional e limitado ao MacBook Pro M1 de uma ventoinha (`MacBookPro17,1`). Consulte o [guia de operação e remoção do serviço](docs/GUIA.md#ventoinha) antes de autorizar o auxiliar de sistema.
+
+### Controle da ventoinha na 0.5.4
+
+Se você já usava o controle manual, escolha **Janela → Instalar ou reparar controle da ventoinha…** e autorize a migração uma vez. Nas próximas versões oficiais com o mesmo auxiliar, o primeiro comando da ventoinha baixa e valida automaticamente `ClareiraFan.sig` do GitHub. O Clareira guarda a assinatura para uso offline. Se a validação falhar, conecte-se à internet e tente novamente. Trocar o auxiliar ou reinstalar o serviço requer autorização.
 
 ## Desenvolvimento
 

@@ -112,10 +112,22 @@ final class Session: NSObject, FanProtocol {
 final class FanHelper: NSObject, NSXPCListenerDelegate {
     private let controller = Controller()
     private let uid: uid_t
-    init(uid: uid_t) { self.uid = uid }
+    private let initial: String
+    private let service = NSXPCListener(machServiceName: FanIPC.name)
+
+    init(uid: uid_t, initial: String) {
+        self.uid = uid
+        self.initial = initial
+    }
 
     func listener(_ listener: NSXPCListener, shouldAcceptNewConnection connection: NSXPCConnection) -> Bool {
         guard connection.effectiveUserIdentifier == uid else { return false }
+        if listener === service {
+            connection.exportedInterface = NSXPCInterface(with: FanBrokerProtocol.self)
+            connection.exportedObject = FanBroker(initial: initial, delegate: self)
+            connection.resume()
+            return true
+        }
         let session = Session(controller)
         connection.exportedInterface = NSXPCInterface(with: FanProtocol.self)
         connection.exportedObject = session
@@ -127,11 +139,11 @@ final class FanHelper: NSObject, NSXPCListenerDelegate {
 
     static func main() {
         let args = CommandLine.arguments
-        guard geteuid() == 0, args.count == 3, let uid = uid_t(args[1]), uid > 0,
-              args[2].count == 40, args[2].allSatisfy({ $0.isHexDigit && $0.isASCII }) else { exit(1) }
-        let delegate = FanHelper(uid: uid)
-        let listener = NSXPCListener(machServiceName: FanIPC.name)
-        listener.setConnectionCodeSigningRequirement("cdhash H\"\(args[2])\"")
+        guard geteuid() == 0, args.count == 4, let uid = uid_t(args[1]), uid > 0,
+              FanTrust.validHash(args[2]), args[3] == FanTrust.policy else { exit(1) }
+        let delegate = FanHelper(uid: uid, initial: args[2])
+        let listener = delegate.service
+        listener.setConnectionCodeSigningRequirement("identifier \"local.clareira.mac\"")
         listener.delegate = delegate
         let timer = DispatchSource.makeTimerSource(queue: .main)
         timer.schedule(deadline: .now() + 1, repeating: 1)

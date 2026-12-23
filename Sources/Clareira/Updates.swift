@@ -98,7 +98,7 @@ struct UpdatesView: View {
             }
             if FileManager.default.fileExists(atPath: FanIPC.plist) && !FanInstaller.installed {
                 MessagePanel(title: L("Controle da ventoinha"),
-                             detail: L("Após instalar esta versão, use Janela → Instalar ou reparar controle da ventoinha. A nova assinatura requer autorização uma vez."),
+                             detail: L("Use Janela → Instalar ou reparar controle da ventoinha para autorizar o serviço compatível com atualizações assinadas."),
                              icon: "fan")
             }
         }

@@ -21,5 +21,22 @@ grep -Fq '<sparkle:bundleIdentifier>local.clareira.mac</sparkle:bundleIdentifier
 "$tools/sign_update" --account "$account" --verify "$feed"
 signature=$(xmllint --xpath 'string(//enclosure/@*[local-name()="edSignature"])' "$feed")
 "$tools/sign_update" --account "$account" --verify "dist/$image" "$signature"
+# Sign the actual packaged app, not an unrelated copy in the build directory.
+mkdir "$stage/mount"
+hdiutil attach -readonly -nobrowse -mountpoint "$stage/mount" "$stage/$image" >/dev/null
+trap 'hdiutil detach "$stage/mount" && rm -rf "$stage"' EXIT
+app="$stage/mount/Clareira.app"
+codesign --verify --deep --strict "$app"
+[[ "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" == local.clareira.mac ]]
+[[ "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" == "$version" ]]
+client=$(codesign -dv --verbose=4 "$app" 2>&1 | awk -F= '/^CDHash=/{print $2}')
+[[ "$client" == "$(codesign -dv --verbose=4 "dist/$version/Clareira.app" 2>&1 | awk -F= '/^CDHash=/{print $2}')" ]]
+hdiutil detach "$stage/mount" >/dev/null
+trap 'rm -rf "$stage"' EXIT
+swiftc -module-cache-path .build/module-cache Sources/Clareira/FanTrust.swift Scripts/FanSignature.swift -o "$stage/fan-signature"
+"$stage/fan-signature" "$client" --message > "$stage/message"
+"$tools/sign_update" --account "$account" -p "$stage/message" > "$stage/ClareiraFan.sig"
+"$stage/fan-signature" "$client" "$stage/ClareiraFan.sig"
+mv "$stage/ClareiraFan.sig" "dist/$version/ClareiraFan.sig"
 mv "$feed" "dist/$version/appcast.xml"
-echo "Release v$version: dist/$image, dist/$image.sha256, dist/$version/appcast.xml"
+echo "Release v$version: dist/$image, dist/$image.sha256, dist/$version/appcast.xml, dist/$version/ClareiraFan.sig"

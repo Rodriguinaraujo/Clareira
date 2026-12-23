@@ -338,7 +338,7 @@
 "Versão " = "Version ";
 "Abrir atualização .dmg…" = "Open .dmg update…";
 "Controle da ventoinha" = "Fan control";
-"Após instalar esta versão, use Janela → Instalar ou reparar controle da ventoinha. A nova assinatura requer autorização uma vez." = "After installing this version, choose Window → Install or repair fan control. The new signature requires one-time authorization.";
+"Use Janela → Instalar ou reparar controle da ventoinha para autorizar o serviço compatível com atualizações assinadas." = "Choose Window → Install or repair fan control to authorize the service for signed updates.";
 "Instalar o Mole?" = "Install Mole?";
 "Atualizar o Mole?" = "Update Mole?";
 "Instalar" = "Install";
@@ -363,3 +363,4 @@
 "O Clareira está atualizado." = "Clareira is up to date.";
 "Ver versão no GitHub" = "View release on GitHub";
 "Não foi possível abrir o atualizador." = "Could not open the updater.";
+"Não foi possível validar esta versão. Confira a internet e use uma versão oficial do Clareira." = "Could not verify this version. Check your connection and use an official Clareira release.";

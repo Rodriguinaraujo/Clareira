@@ -7,6 +7,6 @@ Clareira para Mac com Apple Silicon • macOS 14 ou posterior
 
 O histórico fica em sua Biblioteca pessoal, separado do aplicativo.
 
-O controle manual da ventoinha é opcional e compatível com o MacBook Pro M1 de uma ventoinha (MacBookPro17,1). Para autorizar a nova assinatura, escolha Janela → Instalar ou reparar controle da ventoinha. A autorização vale para todas as trocas de modo nessa versão.
+O controle manual da ventoinha é opcional e compatível com o MacBook Pro M1 de uma ventoinha (MacBookPro17,1). Na migração para a 0.5.4, escolha Janela → Instalar ou reparar controle da ventoinha. Atualizações oficiais compatíveis usam a internet no primeiro comando de cada versão para validar a assinatura sem pedir nova senha.
 
 Esta compilação tem assinatura local e não foi notarizada pela Apple. Use somente pacotes de origem confiável. O Mole é um projeto independente e não acompanha o instalador.
